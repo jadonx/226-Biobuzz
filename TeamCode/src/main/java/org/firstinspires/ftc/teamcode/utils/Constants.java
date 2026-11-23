@@ -10,7 +10,7 @@ public class Constants {
     public static String imu = "imu";
     public static String pinpoint = "pinpoint";
 
-    public static Double pinpointXOffset = -54.5;
+    public static Double pinpointXOffset = 54.5;
     public static Double pinpointYOffset = -129.0;
 
 }

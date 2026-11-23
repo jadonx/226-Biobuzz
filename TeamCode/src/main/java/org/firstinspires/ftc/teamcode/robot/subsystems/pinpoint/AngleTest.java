@@ -50,10 +50,15 @@ public class AngleTest extends OpMode {
         double targetAngleDegrees = Math.toDegrees(targetAngleRadians);
         double angleError = targetAngleDegrees - currentAngle;
 
-        telemetry.addData("X coordinate (IN)", -pose2D.getY(DistanceUnit.INCH));
-        telemetry.addData("Y coordinate (IN)", pose2D.getX(DistanceUnit.INCH));
-        telemetry.addData("Heading angle (DEGREES)", currentAngle);
-        telemetry.addData("Degrees needed to Turn", angleError);
+        while (angleError > 180)
+            angleError -= 360;
+        while (angleError <= -180)
+            angleError += 360;
+
+
+        telemetry.addData("x ", currentX);
+        telemetry.addData("y ", currentY);
+        telemetry.addData("Heading (DEG)", currentAngle);
         telemetry.update();
     }
 }

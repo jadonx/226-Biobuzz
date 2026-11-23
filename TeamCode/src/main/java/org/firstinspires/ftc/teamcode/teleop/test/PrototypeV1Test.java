@@ -32,7 +32,7 @@ public class PrototypeV1Test extends OpMode {
 
         double intakePower = gamepad1.right_trigger;
 
-        drivetrain.update(x, y, rx);
+        //drivetrain.update(x, y, rx);
         intake.update(intakePower);
 
         scheduler.run(); // <- only takes care of commands
