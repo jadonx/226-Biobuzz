@@ -1,144 +1,158 @@
 package org.firstinspires.ftc.teamcode.robot;
 
-import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
+import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
-import org.firstinspires.ftc.teamcode.robot.Constants.AllianceColor;
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.robot.subsystems.drivetrain.Drivetrain;
+import org.firstinspires.ftc.teamcode.robot.subsystems.flowerintake.FlowerIntake;
+import org.firstinspires.ftc.teamcode.robot.subsystems.intake.Intake;
+import org.firstinspires.ftc.teamcode.robot.subsystems.pinpoint.Pinpoint;
+import org.firstinspires.ftc.teamcode.robot.subsystems.shooter.Shooter;
+import org.firstinspires.ftc.teamcode.robot.subsystems.transfer.Transfer;
+import org.firstinspires.ftc.teamcode.robot.subsystems.turret.Turret;
 
 public class Robot {
     private Drivetrain drivetrain;
+    private Intake intake;
+    private Transfer transfer;
+    private Turret turret;
+    private Shooter shooter;
+    private FlowerIntake flowerIntake;
+    private Pinpoint pinpoint;
 
-    private GoBildaPinpointDriver pinpoint;
-
+    private LynxModule expansionHub;
 
     private Gamepad gamepad1;
-    private Gamepad gamepad2;
 
-    // The goal we want to aim at (the one in the same half of the field as we are)
-    private Pose2D currentGoalTarget;
+    private boolean runIntake = false;
+    private boolean runShooter = false;
 
-    private boolean usingAutoAim;
+    private boolean flowerIntakeIsUp = true;
+    private boolean flowerIntakeMoving = false;
 
-    private double goalDistance;
-
-    private double angleError;
-
-    public Robot(HardwareMap hardwareMap, Gamepad gamepad1, Gamepad gamepad2, AllianceColor allianceColor) {
+    public Robot(HardwareMap hardwareMap, Gamepad gamepad1) {
         drivetrain = new Drivetrain(hardwareMap);
+        intake = new Intake(hardwareMap);
+        transfer = new Transfer(hardwareMap);
+        turret = new Turret(hardwareMap);
+        shooter = new Shooter(hardwareMap);
+        flowerIntake = new FlowerIntake(hardwareMap);
+        pinpoint = new Pinpoint(hardwareMap);
 
-        pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, Constants.pinpoint);
+        expansionHub = hardwareMap.get(LynxModule.class, Constants.expansionHub);
 
         this.gamepad1 = gamepad1;
-        this.gamepad2 = gamepad2;
-
-        usingAutoAim = false;
     }
 
     public void update() {
-        // logic for updating the drive for regular/auto-aim
         updateDrive();
+        updateIntake();
+        updateTransfer();
+        updateTurret();
+        updateShooter();
+        updateFlowerIntake();
+        updatePinpoint();
     }
 
-    public void stop() {
-
-    }
-
-    // DRIVETRAIN
     private void updateDrive() {
-        if (gamepad1.aWasPressed()) {
-            usingAutoAim = true;
-        }
-        else if (gamepad1.yWasPressed()) {
-            usingAutoAim = false;
-        }
+        drivetrain.driveFieldCentric(gamepad1.left_stick_x, -gamepad1.left_stick_y, gamepad1.right_stick_x);
 
-        if (usingAutoAim) {
-            // TODO: Create update method for drive with auto-aim
-        }
-        else {
-            drivetrain.driveFieldCentric(gamepad1.left_stick_x, -gamepad1.left_stick_y, gamepad1.right_stick_x);
+        if (gamepad1.x) {
+            drivetrain.resetHeading();
         }
     }
 
-    // PINPOINT
-    public void updateGoalTarget(Pose2D currentPosition) {
-        // TODO: Logic for updating target goal when we are in either sides of the field
-        double currentX = currentPosition.getX(DistanceUnit.INCH);
-        double currentY = currentPosition.getY(DistanceUnit.INCH);
+    private void updateIntake() {
+        if (gamepad1.bWasPressed()) {
+            runIntake = !runIntake;
+        } else if (gamepad1.left_trigger > 0.05) {
+            intake.update(-gamepad1.left_trigger);
+        } else if (runIntake) {
+            intake.update(1.0);
+        } else {
+            intake.update(0.0);
+        }
+    }
 
-        if (currentX > 0) {
-            if (currentY > 0) {
-                currentGoalTarget = Constants.blueGoal1;
+    private void updateTransfer() {
+        if (gamepad1.left_trigger > 0.05) {
+            transfer.update(-gamepad1.left_trigger);
+        } else {
+            transfer.update(gamepad1.right_trigger);
+        }
+    }
+
+    private void updateTurret() {
+        double angleError = pinpoint.getAngleError(pinpoint.getClosestBlueGoal());
+        turret.setTargetAngle(angleError);
+        turret.update();
+    }
+
+    private void updateShooter() {
+        if (gamepad1.yWasPressed()) {
+            runShooter = !runShooter;
+        } else if (runShooter) {
+            if (shooter.getTargetRPM() < 3600) {
+                shooter.setTargetRPM(shooter.getTargetRPM() + 200);
             } else {
-                currentGoalTarget = Constants.blueGoal2;
+                shooter.setTargetRPM(3700);
             }
         } else {
-            if (currentY > 0) {
-                currentGoalTarget = Constants.redGoal1;
-            } else {
-                currentGoalTarget = Constants.redGoal2;
+            shooter.setTargetRPM(0);
+        }
+        shooter.update();
+    }
+
+    private void updateFlowerIntake() {
+        double current = expansionHub.getCurrent(CurrentUnit.AMPS)
+                - drivetrain.getCurrent()
+                - intake.getCurrent()
+                - transfer.getCurrent()
+                - shooter.getCurrent();
+
+        if (gamepad1.aWasPressed() && !flowerIntakeMoving) {
+            flowerIntakeMoving = true;
+        }
+
+        if (flowerIntakeMoving) {
+            double power = flowerIntakeIsUp ? -1.0 : 1.0;
+
+            boolean stalled = flowerIntake.update(power, current);
+
+            if (stalled) {
+                flowerIntakeMoving = false;
+                flowerIntakeIsUp = !flowerIntakeIsUp;
             }
         }
     }
-    public void calculateAutoAimRotation(double currentRotation) {
-        // TODO: Given our current rotation + the pinpoint's x/y position, find the angle towards the goal
+
+    private void updatePinpoint() {
         pinpoint.update();
-
-        Pose2D pose2D = pinpoint.getPosition();
-
-        double currentX = pose2D.getX(DistanceUnit.INCH);
-        double currentY = pose2D.getY(DistanceUnit.INCH);
-
-        double targetX = currentGoalTarget.getX(DistanceUnit.INCH);
-        double targetY = currentGoalTarget.getY(DistanceUnit.INCH);
-
-        double targetAngleRadians = Math.atan2(targetY - currentY, targetX - currentX);
-        double targetAngleDegrees = Math.toDegrees(targetAngleRadians);
-
-        angleError = targetAngleDegrees - currentRotation;
-
-        while (angleError > 180)
-            angleError -= 360;
-        while (angleError <= -180)
-            angleError += 360;
     }
 
-    public void calculateGoalDistance() {
-        // TODO: Using the currentGoalTarget, find our distance from the goal (used for shooter calculation)
-        pinpoint.update();
-
-        Pose2D pose2D = pinpoint.getPosition();
-
-        double currentX = pose2D.getX(DistanceUnit.INCH);
-        double currentY = pose2D.getY(DistanceUnit.INCH);
-
-        double targetX = currentGoalTarget.getX(DistanceUnit.INCH);
-        double targetY = currentGoalTarget.getY(DistanceUnit.INCH);
-
-        goalDistance = Math.sqrt(Math.pow(targetX - currentX, 2) + Math.pow(targetY - currentY, 2));
+    public double getFrontLeft() {
+        return drivetrain.getFrontLeftPower();
     }
 
-    // SHOOTER
-    private void updateShooter() {
-
+    public double getFrontRight() {
+        return drivetrain.getFrontRight();
     }
 
-    // INTAKE
-    private void updateIntake() {
-
+    public double getBackLeft() {
+        return drivetrain.getBackLeft();
     }
 
-    public boolean isAutoAimActive() { return usingAutoAim; }
-    public Pose2D getCurrentGoalTarget() { return currentGoalTarget; }
-    public double getGoalDistance() { return goalDistance; }
+    public double getBackRight() {
+        return drivetrain.getBackRight();
+    }
 
-    public double getAngleError() { return angleError; }
+    public double getHeadingDegrees() {
+        return drivetrain.getHeadingDegrees();
+    }
 
-    public Drivetrain getDrivetrain() { return drivetrain; }
-
+    public double getHeadingRadians() {
+        return drivetrain.getHeadingRadians();
+    }
 }

@@ -9,6 +9,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.robot.Constants;
@@ -39,7 +40,7 @@ public class Drivetrain implements Subsystem {
         // TODO: Keep x and y field centric same, change rx for auto-rotate
     }
 
-    private void driveRobotCentric(double x, double y, double rx) {
+    public void driveRobotCentric(double x, double y, double rx) {
         double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1);
 
         double frontLeftPower = (y + x + rx) / denominator;
@@ -51,6 +52,13 @@ public class Drivetrain implements Subsystem {
         backLeft.setPower(backLeftPower);
         frontRight.setPower(frontRightPower);
         backRight.setPower(backRightPower);
+    }
+
+    public void setPower(double power) {
+        frontLeft.setPower(power);
+        frontRight.setPower(power);
+        backLeft.setPower(power);
+        backRight.setPower(power);
     }
 
     public void stop() {
@@ -73,6 +81,26 @@ public class Drivetrain implements Subsystem {
         imu.resetYaw();
     }
 
+    public double getFrontLeftPower() {
+        return frontLeft.getPower();
+    }
+
+    public double getFrontRight() {
+        return frontRight.getPower();
+    }
+
+    public double getBackLeft() {
+        return backLeft.getPower();
+    }
+
+    public double getBackRight() {
+        return backRight.getPower();
+    }
+
+    public double getCurrent() {
+        return frontLeft.getCurrent(CurrentUnit.AMPS) + frontRight.getCurrent(CurrentUnit.AMPS) + backLeft.getCurrent(CurrentUnit.AMPS) + backRight.getCurrent(CurrentUnit.AMPS);
+    }
+
     // Configuration Methods
     private void configureDriveMotors(HardwareMap hardwareMap) {
         frontLeft = hardwareMap.get(DcMotorEx.class, Constants.driveMotorFL);
@@ -82,7 +110,7 @@ public class Drivetrain implements Subsystem {
 
         // TODO: Reverse Motors
         frontLeft.setDirection(DcMotorSimple.Direction.REVERSE);
-        frontRight.setDirection(DcMotorSimple.Direction.REVERSE);
+        frontRight.setDirection(DcMotorSimple.Direction.FORWARD);
         backLeft.setDirection(DcMotorSimple.Direction.REVERSE);
         backRight.setDirection(DcMotorSimple.Direction.FORWARD);
 
