@@ -29,7 +29,6 @@ public class Turret {
     public void update() {
         int currentTicks = turret.getCurrentPosition();
         double currentAngle = currentTicks / TPD;
-
         // normalize targetAngle to [-180, 180]
         double safeTarget = targetAngle;
         while (safeTarget > 180) {
@@ -38,18 +37,16 @@ public class Turret {
         while (safeTarget <= -180) {
             safeTarget += 360;
         }
-        // forces rotation back through 0 instead of crossing ±180
+        // forces rotation back through 0 instead of crossing +-180 deg
         double error = safeTarget - currentAngle;
-
         double motorPower;
         if (Math.abs(error) <= TOLERANCE_DEGREES) {
             motorPower = 0.0;
         } else {
             motorPower = (error * kP) + (Math.signum(error) * kF);
         }
-
         motorPower = Math.max(-1.0, Math.min(1.0, motorPower));
-        // Hard-stop failsafe to cut outward power at the +-180 deg limits
+        // hard-stop failsafe to cut outward power at the +-180 deg limits
         if ((currentAngle >= 180.0 && motorPower > 0) || (currentAngle <= -180.0 && motorPower < 0)) {
             motorPower = 0;
         }
