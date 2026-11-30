@@ -1,5 +1,9 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems.intake;
 
+import com.acmerobotics.roadrunner.Action;
+import com.acmerobotics.roadrunner.InstantAction;
+import com.acmerobotics.roadrunner.SequentialAction;
+import com.acmerobotics.roadrunner.SleepAction;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -25,5 +29,22 @@ public class Intake implements Subsystem {
 
     public double getCurrent() {
         return intake.getCurrent(CurrentUnit.AMPS);
+    }
+
+    // AUTONOMOUS ACTIONS
+    public Action startIntake(double power) {
+        return new InstantAction(() -> update(power));
+    }
+
+    public Action stopIntake() {
+        return new InstantAction(() -> update(0));
+    }
+
+    public Action runForSeconds(double seconds, double power) {
+        return new SequentialAction(
+                startIntake(power),
+                new SleepAction(seconds),
+                stopIntake()
+        );
     }
 }
