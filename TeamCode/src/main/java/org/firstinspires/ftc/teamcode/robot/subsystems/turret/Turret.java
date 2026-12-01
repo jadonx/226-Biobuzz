@@ -1,11 +1,6 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems.turret;
 
-import androidx.annotation.NonNull;
-
 import com.acmerobotics.dashboard.config.Config;
-import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
-import com.acmerobotics.roadrunner.Action;
-import com.acmerobotics.roadrunner.InstantAction;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -30,17 +25,18 @@ public class Turret {
         turret.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
     }
 
+
     public void update() {
         int currentTicks = turret.getCurrentPosition();
         double currentAngle = currentTicks / TPD;
 
         // normalize targetAngle to [-180, 180]
         double safeTarget = targetAngle;
-        while (safeTarget > 180) {
-            safeTarget -= 360;
+        while (safeTarget > 270) { // 180
+            safeTarget -= 375;
         }
-        while (safeTarget <= -180) {
-            safeTarget += 360;
+        while (safeTarget <= -90) { // -180
+            safeTarget += 375;
         }
         // forces rotation back through 0 instead of crossing ±180
         double error = safeTarget - currentAngle;
@@ -54,15 +50,33 @@ public class Turret {
 
         motorPower = Math.max(-1.0, Math.min(1.0, motorPower));
         // Hard-stop failsafe to cut outward power at the +-180 deg limits
-        if ((currentAngle >= 180.0 && motorPower > 0) || (currentAngle <= -180.0 && motorPower < 0)) {
+        if ((currentAngle >= 270 && motorPower > 0) || (currentAngle <= -90 && motorPower < 0)) { // 180 -180
             motorPower = 0;
         }
         turret.setPower(motorPower);
     }
 
+    public double getAngleError() {
+        int currentTicks = turret.getCurrentPosition();
+        double currentAngle = currentTicks / TPD;
+
+        // normalize targetAngle to [-180, 180]
+        double safeTarget = targetAngle;
+        while (safeTarget > 270) { // 180
+            safeTarget -= 360;
+        }
+        while (safeTarget <= -90) { // -180
+            safeTarget += 360;
+        }
+        // forces rotation back through 0 instead of crossing ±180
+        return safeTarget - currentAngle;
+    }
+
+
+
     // Getters and Setters
-    public void setTargetAngle(double angle) {
-        this.targetAngle = angle;
+    public void setTargetAngle(double targetAngle) {
+        this.targetAngle = targetAngle;
     }
 
     public double getTargetAngle() {
@@ -70,34 +84,10 @@ public class Turret {
     }
 
     public double getCurrentAngle() {
-        return turret.getCurrentPosition()/TPD;
+        return turret.getCurrentPosition() / TPD;
     }
 
     public int getRawTicks() {
         return turret.getCurrentPosition();
-    }
-
-    // AUTONOMOUS ACTIONS
-    public Action updateAction() {
-        return new Action() {
-            @Override
-            public boolean run(@NonNull TelemetryPacket packet) {
-                update();
-                return true; // always keep PID running
-            }
-        };
-    }
-
-    public Action setTargetRPMAction(double angle) {
-        return new InstantAction(() -> setTargetAngle(angle));
-    }
-
-    public Action waitUntilAtTargetAction() {
-        return new Action() {
-            @Override
-            public boolean run(@NonNull TelemetryPacket packet) {
-                return !(Math.abs(getTargetAngle() - getCurrentAngle()) < 1.5); // keep waiting (true) until at speed (false)
-            }
-        };
     }
 }
