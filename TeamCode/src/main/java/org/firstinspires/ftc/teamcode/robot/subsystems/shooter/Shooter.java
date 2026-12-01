@@ -1,6 +1,11 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems.shooter;
 
+import androidx.annotation.NonNull;
+
 import com.acmerobotics.dashboard.config.Config;
+import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
+import com.acmerobotics.roadrunner.Action;
+import com.acmerobotics.roadrunner.InstantAction;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -180,5 +185,33 @@ public class Shooter implements Subsystem {
 
     public double  getPower() {
         return shooter.getPower();
+    }
+
+    // AUTONOMOUS ACTIONS
+    public Action updateAction() {
+        return new Action() {
+            @Override
+            public boolean run(@NonNull TelemetryPacket packet) {
+                update();
+                return true; // always keep PID running
+            }
+        };
+    }
+
+    public Action setTargetRPMAction(double rpm) {
+        return new InstantAction(() -> setTargetRPM(rpm));
+    }
+
+    public Action stopAction() {
+        return new InstantAction(() -> setTargetRPM(0));
+    }
+
+    public Action waitUntilAtSpeedAction() {
+        return new Action() {
+            @Override
+            public boolean run(@NonNull TelemetryPacket packet) {
+                return !(Math.abs(getTargetRPM() - getCurrentRPM()) < 100); // keep waiting (true) until at speed (false)
+            }
+        };
     }
 }
