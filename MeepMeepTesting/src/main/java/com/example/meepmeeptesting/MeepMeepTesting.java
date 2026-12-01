@@ -27,7 +27,7 @@ public class MeepMeepTesting {
                 .setConstraints(60, 60, Math.toRadians(180), Math.toRadians(180), 15)
                 .build();
 
-        Action soloAutoPath = myBot.getDrive().actionBuilder(new Pose2d(64, -11, Math.toRadians(180)))
+        Action soloAutoPath = myBot.getDrive().actionBuilder(new Pose2d(64, -17, Math.toRadians(180)))
                 .waitSeconds(2.5)
                 .strafeToLinearHeading(new Vector2d(23.5, -50.5), Math.toRadians(270), normal)
                 .strafeTo(new Vector2d(23.5, -60.5), slow)
