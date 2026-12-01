@@ -1,6 +1,11 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems.turret;
 
+import androidx.annotation.NonNull;
+
 import com.acmerobotics.dashboard.config.Config;
+import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
+import com.acmerobotics.roadrunner.Action;
+import com.acmerobotics.roadrunner.InstantAction;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -70,5 +75,29 @@ public class Turret {
 
     public int getRawTicks() {
         return turret.getCurrentPosition();
+    }
+
+    // AUTONOMOUS ACTIONS
+    public Action updateAction() {
+        return new Action() {
+            @Override
+            public boolean run(@NonNull TelemetryPacket packet) {
+                update();
+                return true; // always keep PID running
+            }
+        };
+    }
+
+    public Action setTargetRPMAction(double angle) {
+        return new InstantAction(() -> setTargetAngle(angle));
+    }
+
+    public Action waitUntilAtTargetAction() {
+        return new Action() {
+            @Override
+            public boolean run(@NonNull TelemetryPacket packet) {
+                return !(Math.abs(getTargetAngle() - getCurrentAngle()) < 1.5); // keep waiting (true) until at speed (false)
+            }
+        };
     }
 }

@@ -49,7 +49,7 @@ public class MeepMeepTesting {
                 .strafeToLinearHeading(new Vector2d(-38, -60), Math.toRadians(90))
                 .build();
 
-        myBot.runAction(duoAutoPath);
+        myBot.runAction(soloAutoPath);
 
         try {
             meepMeep.setBackground(ImageIO.read(new File("MeepMeepTesting/res/biobuzz-field-image.png")))

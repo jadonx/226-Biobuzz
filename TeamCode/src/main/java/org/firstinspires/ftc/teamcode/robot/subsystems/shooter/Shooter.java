@@ -1,6 +1,11 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems.shooter;
 
+import androidx.annotation.NonNull;
+
 import com.acmerobotics.dashboard.config.Config;
+import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
+import com.acmerobotics.roadrunner.Action;
+import com.acmerobotics.roadrunner.InstantAction;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -42,23 +47,6 @@ public class Shooter implements Subsystem {
         shooter.setPower(Math.max(0, Math.min(power, 1)));
     }
 
-//    public void update() {
-//        double error = targetVelocity - shooter.getVelocity();
-//
-//        double ff = kS * Math.signum(targetVelocity) + kV * targetVelocity;
-//
-//        double p = kP * error;
-//
-//        double result = Math.max(-1.0, Math.min(ff + p, 1.0)); // clamp(value: ff + p, min: -1.0, max: 1.0)
-//
-//        shooter.setPower(result);
-//    }
-//
-//    private double clamp(double value, double min, double max) {
-//        return Math.max(min, Math.min(value, max));
-//    }
-
-
     public void updateBB() {
         if (targetVelocity <= 0) {
             shooter.setPower(0);
@@ -76,35 +64,6 @@ public class Shooter implements Subsystem {
         }
     }
 
-
-
-//    public static double tolerance = 20;
-//
-//    private boolean accelerating = true;
-//
-//    public void updateBB() {
-//        if (targetVelocity <= 0) {
-//            shooter.setPower(0);
-//            accelerating = true;
-//            return;
-//        }
-//
-//        double currentVelocity = shooter.getVelocity();
-//        double ff = kS + kV * targetVelocity;
-//
-//        if (currentVelocity < targetVelocity - tolerance) {
-//            accelerating = true;
-//        } else if (currentVelocity > targetVelocity + tolerance) {
-//            accelerating = false;
-//        }
-//
-//        double power = accelerating ? 1.0 : ff;
-//
-//        shooter.setPower(Math.max(0, Math.min(power, 1.0)));
-//    }
-
-
-
     public double getCurrentRPM() {
         return shooter.getVelocity() / Constants.ticksPerRev * 60;
     }
@@ -119,5 +78,33 @@ public class Shooter implements Subsystem {
 
     public double getCurrent() {
         return shooter.getCurrent(CurrentUnit.AMPS);
+    }
+
+    // AUTONOMOUS ACTIONS
+    public Action updateAction() {
+        return new Action() {
+            @Override
+            public boolean run(@NonNull TelemetryPacket packet) {
+                update();
+                return true; // always keep PID running
+            }
+        };
+    }
+
+    public Action setTargetRPMAction(double rpm) {
+        return new InstantAction(() -> setTargetRPM(rpm));
+    }
+
+    public Action stopAction() {
+        return new InstantAction(() -> setTargetRPM(0));
+    }
+
+    public Action waitUntilAtSpeedAction() {
+        return new Action() {
+            @Override
+            public boolean run(@NonNull TelemetryPacket packet) {
+                return !(Math.abs(getTargetRPM() - getCurrentRPM()) < 100); // keep waiting (true) until at speed (false)
+            }
+        };
     }
 }
