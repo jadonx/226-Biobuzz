@@ -22,6 +22,9 @@ public class Constants {
 
     public static String flowerIntakeMotor = "flowerIntake";
 
+    public static String RGBIndicator = " RGBIndicator";
+
+
     public static String expansionHub = "Expansion Hub 2";
 
     // Values
@@ -32,8 +35,8 @@ public class Constants {
 
     public static Pose2D redGoal1 = new Pose2D(DistanceUnit.INCH, 15, -15, AngleUnit.DEGREES, 0);
     public static Pose2D redGoal2 = new Pose2D(DistanceUnit.INCH, -15, -15, AngleUnit.DEGREES, 0);
-    public static Pose2D blueGoal1 = new Pose2D(DistanceUnit.INCH, -12.75, -10, AngleUnit.DEGREES, 0);
-    public static Pose2D blueGoal2 = new Pose2D(DistanceUnit.INCH, -12.75, 10, AngleUnit.DEGREES, 0);
+    public static Pose2D blueGoal1 = new Pose2D(DistanceUnit.INCH, -12.25, -10, AngleUnit.DEGREES, 0);
+    public static Pose2D blueGoal2 = new Pose2D(DistanceUnit.INCH, -12.25, 10, AngleUnit.DEGREES, 0);
 
     public static enum AllianceColor {
         RED, BLUE

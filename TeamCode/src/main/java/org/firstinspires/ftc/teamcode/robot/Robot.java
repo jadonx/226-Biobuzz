@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+import org.firstinspires.ftc.teamcode.robot.subsystems.RGBIndicator.RGBIndicator;
 import org.firstinspires.ftc.teamcode.robot.subsystems.drivetrain.Drivetrain;
 import org.firstinspires.ftc.teamcode.robot.subsystems.flowerintake.FlowerIntake;
 import org.firstinspires.ftc.teamcode.robot.subsystems.intake.Intake;
@@ -24,6 +25,8 @@ public class Robot {
     private FlowerIntake flowerIntake;
     private Pinpoint pinpoint;
 
+    private RGBIndicator indicator;
+
     private LynxModule expansionHub;
 
     private Gamepad gamepad1;
@@ -41,6 +44,7 @@ public class Robot {
         turret = new Turret(hardwareMap);
         shooter = new Shooter(hardwareMap);
         flowerIntake = new FlowerIntake(hardwareMap, this::getIsolatedFlowerCurrent);
+        indicator = new RGBIndicator(hardwareMap);
         pinpoint = new Pinpoint(hardwareMap);
         // pinpoint.setPose(PoseStorage.getX(), PoseStorage.getY(), PoseStorage.getHeading());
         pinpoint.setPose(-64, 66, 0);
@@ -50,14 +54,16 @@ public class Robot {
         this.gamepad1 = gamepad1;
     }
 
-    public void update() {
+    public void update(double targetRPM) {
+        updatePinpoint();
+
         updateDrive();
         updateIntake();
         updateTransfer();
         updateTurret();
-        updateShooter();
+        updateShooter(targetRPM);
         updateFlowerIntake();
-        updatePinpoint();
+        updateIndicator();
 
         //PoseStorage.updatePose(pinpoint.getX(), pinpoint.getY(), pinpoint.getHeading());
     }
@@ -75,28 +81,26 @@ public class Robot {
             intake.update(-gamepad1.left_trigger);
         } else if (gamepad1.right_trigger > 0) {
             intake.update(gamepad1.right_trigger);
+        } else if (runTransfer) {
+            intake.update(1.0);
         } else {
-            if (runTransfer) {
-                intake.update(1.0);
-            } else {
-                intake.update(0.0);
-            }
+            intake.update(0.0);
         }
     }
 
     private void updateTransfer() {
+        if (gamepad1.b) {
+            runTransfer = true;
+        } else if (!gamepad1.b) {
+            runTransfer = false;
+        }
+
         if (gamepad1.left_trigger > 0) {
             transfer.update(-gamepad1.left_trigger);
-        } else if (gamepad1.rightBumperWasPressed()) {
-            runTransfer = true;
-        } else if (gamepad1.rightBumperWasReleased()) {
-            runTransfer = false;
+        } else if (runTransfer) {
+            transfer.update(1.0);
         } else {
-            if (runTransfer) {
-                transfer.update(1.0);
-            } else {
-                transfer.update(0.0);
-            }
+            transfer.update(0.0);
         }
     }
 
@@ -106,13 +110,13 @@ public class Robot {
         turret.update();
     }
 
-    private void updateShooter() {
+    private void updateShooter(double targetRPM) {
         if (gamepad1.yWasPressed()) {
             runShooter = !runShooter;
         }
 
         if (runShooter) {
-            shooter.setTargetRPM(11.21947 * pinpoint.getDistanceTo(pinpoint.getClosestRedGoal()) + 3721.01098 + 100);
+            shooter.setTargetRPM(targetRPM); // 11.21947 * pinpoint.getDistanceTo(pinpoint.getClosestRedGoal()) + 3721.01098 + 100
         } else {
             shooter.setTargetRPM(0.0);
         }
@@ -145,16 +149,38 @@ public class Robot {
                 - shooter.getCurrent();
     }
 
+    public void updateIndicator(){
+        indicator.update(shooter.getCurrentRPM(), shooter.getTargetRPM());
+    }
+
     private void updatePinpoint() {
-        if (gamepad1.bWasPressed()) {
+        if (gamepad1.dpadUpWasPressed()) {
             pinpoint.setPose(-64 , 66, 0);
         }
+
         pinpoint.update();
+    }
+
+    public double getFrontLeft() {
+        return drivetrain.getFrontLeftPower();
+    }
+
+    public double getFrontRight() {
+        return drivetrain.getFrontRight();
+    }
+
+    public double getBackLeft() {
+        return drivetrain.getBackLeft();
+    }
+
+    public double getBackRight() {
+        return drivetrain.getBackRight();
     }
 
     public double getHeadingDegrees() {
         return drivetrain.getHeadingDegrees();
     }
+
     public double getShooterCurrentRPM() {
         return shooter.getCurrentRPM();
     }

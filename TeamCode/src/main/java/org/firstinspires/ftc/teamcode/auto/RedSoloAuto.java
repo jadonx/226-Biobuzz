@@ -60,8 +60,8 @@ public class RedSoloAuto extends LinearOpMode {
                         turret.updateAction(),
                         shooter.updateAction(),
                         new SequentialAction(
-                                turret.setTargetAngleAction(-93),
-                                shooter.setTargetRPMAction(4700),
+                                turret.setTargetAngleAction(-95),
+                                shooter.setTargetRPMAction(4400),
                                 shooter.waitUntilAtSpeedAction(),
                                 new ParallelAction(
                                         intake.runForSeconds(2, 1),
