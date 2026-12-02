@@ -22,6 +22,9 @@ public class Constants {
 
     public static String flowerIntakeMotor = "flowerIntake";
 
+    public static String RGBIndicator = " RGBIndicator";
+
+
     public static String expansionHub = "Expansion Hub 2";
 
     // Values
