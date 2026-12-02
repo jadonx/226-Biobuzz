@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+import org.firstinspires.ftc.teamcode.robot.subsystems.RGBIndicator.RGBIndicator;
 import org.firstinspires.ftc.teamcode.robot.subsystems.drivetrain.Drivetrain;
 import org.firstinspires.ftc.teamcode.robot.subsystems.flowerintake.FlowerIntake;
 import org.firstinspires.ftc.teamcode.robot.subsystems.intake.Intake;
@@ -24,6 +25,8 @@ public class Robot {
     private FlowerIntake flowerIntake;
     private Pinpoint pinpoint;
 
+    private RGBIndicator indicator;
+
     private LynxModule expansionHub;
 
     private Gamepad gamepad1;
@@ -41,6 +44,7 @@ public class Robot {
         turret = new Turret(hardwareMap);
         shooter = new Shooter(hardwareMap);
         flowerIntake = new FlowerIntake(hardwareMap);
+        indicator = new RGBIndicator(hardwareMap);
         pinpoint = new Pinpoint(hardwareMap);
         // pinpoint.setPose(PoseStorage.getX(), PoseStorage.getY(), PoseStorage.getHeading());
         pinpoint.setPose(-64, 66, 0);
@@ -58,6 +62,7 @@ public class Robot {
         updateShooter();
         updateFlowerIntake();
         updatePinpoint();
+        updateIndicator();
 
         //PoseStorage.updatePose(pinpoint.getX(), pinpoint.getY(), pinpoint.getHeading());
     }
@@ -87,9 +92,9 @@ public class Robot {
     private void updateTransfer() {
         if (gamepad1.left_trigger > 0) {
             transfer.update(-gamepad1.left_trigger);
-        } else if (gamepad1.rightBumperWasPressed()) {
+        } else if (gamepad1.b) {
             runTransfer = true;
-        } else if (gamepad1.rightBumperWasReleased()) {
+        } else if (!gamepad1.b) {
             runTransfer = false;
         } else {
             if (runTransfer) {
@@ -143,10 +148,17 @@ public class Robot {
         }
     }
 
+    public void updateIndicator(){
+        indicator.update(shooter.getCurrentRPM(), shooter.getTargetRPM());
+    }
+
     private void updatePinpoint() {
+        /*
         if (gamepad1.bWasPressed()) {
             pinpoint.setPose(-64 , 66, 0);
         }
+
+         */
         pinpoint.update();
     }
 
