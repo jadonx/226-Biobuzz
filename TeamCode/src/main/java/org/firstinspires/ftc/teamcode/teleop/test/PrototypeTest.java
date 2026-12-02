@@ -11,12 +11,15 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.auto.roadrunner.Drawing;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 
+@Config
 @TeleOp(name = "PrototypeTest", group = "Test")
 public class PrototypeTest extends OpMode {
     Robot robot;
 
     FtcDashboard dashboard;
     TelemetryPacket packet;
+
+    public static double targetRPM;
 
     @Override
     public void init() {
@@ -27,18 +30,18 @@ public class PrototypeTest extends OpMode {
 
     @Override
     public void loop() {
-        robot.update();
+        robot.update(targetRPM);
 
         packet = new TelemetryPacket(false);
 
         packet.put("Target RPM", robot.getTargetRPM());
         packet.put("Current RPM", robot.getCurrentRPM());
-        packet.put("Shooter Power", robot.getShooterPower());
-        packet.put("X", robot.getX());
-        packet.put("Y", robot.getY());
-        packet.put("Error", robot.getTurretAngleError());
-        packet.put("Target Angle", robot.getTargetAngle());
-        packet.put("Current Angle", robot.getCurrentAngle());
+        packet.put("Distance", robot.getDistance());
+//        packet.put("X", robot.getX());
+//        packet.put("Y", robot.getY());
+//        packet.put("Error", robot.getTurretAngleError());
+//        packet.put("Target Angle", robot.getTargetAngle());
+//        packet.put("Current Angle", robot.getCurrentAngle());
 
 
         packet.fieldOverlay().drawImage("/images/biobuzz-field-image.png", 72, 72, 144, 144, Math.PI, 72, 72, true);

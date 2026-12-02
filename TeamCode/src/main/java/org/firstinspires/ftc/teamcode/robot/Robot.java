@@ -54,14 +54,15 @@ public class Robot {
         this.gamepad1 = gamepad1;
     }
 
-    public void update() {
+    public void update(double targetRPM) {
+        updatePinpoint();
+
         updateDrive();
         updateIntake();
         updateTransfer();
         updateTurret();
-        updateShooter();
+        updateShooter(targetRPM);
         updateFlowerIntake();
-        updatePinpoint();
         updateIndicator();
 
         //PoseStorage.updatePose(pinpoint.getX(), pinpoint.getY(), pinpoint.getHeading());
@@ -80,28 +81,26 @@ public class Robot {
             intake.update(-gamepad1.left_trigger);
         } else if (gamepad1.right_trigger > 0) {
             intake.update(gamepad1.right_trigger);
+        } else if (runTransfer) {
+            intake.update(1.0);
         } else {
-            if (runTransfer) {
-                intake.update(1.0);
-            } else {
-                intake.update(0.0);
-            }
+            intake.update(0.0);
         }
     }
 
     private void updateTransfer() {
-        if (gamepad1.left_trigger > 0) {
-            transfer.update(-gamepad1.left_trigger);
-        } else if (gamepad1.b) {
+        if (gamepad1.b) {
             runTransfer = true;
         } else if (!gamepad1.b) {
             runTransfer = false;
+        }
+
+        if (gamepad1.left_trigger > 0) {
+            transfer.update(-gamepad1.left_trigger);
+        } else if (runTransfer) {
+            transfer.update(1.0);
         } else {
-            if (runTransfer) {
-                transfer.update(1.0);
-            } else {
-                transfer.update(0.0);
-            }
+            transfer.update(0.0);
         }
     }
 
@@ -111,13 +110,13 @@ public class Robot {
         turret.update();
     }
 
-    private void updateShooter() {
+    private void updateShooter(double targetRPM) {
         if (gamepad1.yWasPressed()) {
             runShooter = !runShooter;
         }
 
         if (runShooter) {
-            shooter.setTargetRPM(11.21947 * pinpoint.getDistanceTo(pinpoint.getClosestRedGoal()) + 3721.01098 + 100);
+            shooter.setTargetRPM(targetRPM); // 11.21947 * pinpoint.getDistanceTo(pinpoint.getClosestRedGoal()) + 3721.01098 + 100
         } else {
             shooter.setTargetRPM(0.0);
         }
@@ -153,12 +152,10 @@ public class Robot {
     }
 
     private void updatePinpoint() {
-        /*
-        if (gamepad1.bWasPressed()) {
-            pinpoint.setPose(-64 , 66, 0);
-        }
+//        if (gamepad1.bWasPressed()) {
+//            pinpoint.setPose(-64 , 66, 0);
+//        }
 
-         */
         pinpoint.update();
     }
 
