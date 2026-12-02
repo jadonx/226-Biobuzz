@@ -7,14 +7,11 @@ import com.acmerobotics.roadrunner.Pose2d;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
-
 import org.firstinspires.ftc.teamcode.auto.roadrunner.Drawing;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 
-@TeleOp(name="PrototypeTest", group="Test")
+@TeleOp(name = "PrototypeTest", group = "Test")
 public class PrototypeTest extends OpMode {
     Robot robot;
 
@@ -26,32 +23,31 @@ public class PrototypeTest extends OpMode {
         robot = new Robot(hardwareMap, gamepad1);
 
         dashboard = FtcDashboard.getInstance();
-        packet = new TelemetryPacket();
     }
 
     @Override
     public void loop() {
         robot.update();
 
-        packet.put("Left Stick X", gamepad1.left_stick_x);
-        packet.put("Left Stick Y", -gamepad1.left_stick_y);
-        packet.put("Right Stick X", gamepad1.right_stick_x);
-        packet.put("Left Trigger", gamepad1.left_trigger);
-        packet.put("Right Trigger", gamepad1.right_trigger);
+        packet = new TelemetryPacket(false);
 
-        packet.put("Front Left Power", robot.getFrontLeft());
-        packet.put("Front Right Power", robot.getFrontRight());
-        packet.put("Back Left Power", robot.getBackLeft());
-        packet.put("Back Right Power", robot.getBackRight());
+        packet.put("Target RPM", robot.getTargetRPM());
+        packet.put("Current RPM", robot.getCurrentRPM());
+        packet.put("Shooter Power", robot.getShooterPower());
+        packet.put("X", robot.getX());
+        packet.put("Y", robot.getY());
+        packet.put("Error", robot.getTurretAngleError());
+        packet.put("Target Angle", robot.getTargetAngle());
+        packet.put("Current Angle", robot.getCurrentAngle());
 
-        packet.put("Heading", robot.getHeadingDegrees());
 
-        double rotX = gamepad1.left_stick_x * Math.cos(-robot.getHeadingRadians()) - -gamepad1.left_stick_y * Math.sin(-robot.getHeadingRadians());
-        double rotY = gamepad1.left_stick_x * Math.sin(-robot.getHeadingRadians()) + -gamepad1.left_stick_y * Math.cos(-robot.getHeadingRadians());
+        packet.fieldOverlay().drawImage("/images/biobuzz-field-image.png", 72, 72, 144, 144, Math.PI, 72, 72, true);
 
-        packet.put("rotX", rotX);
-        packet.put("rotY", rotY);
-        packet.put("denominator", Math.max(Math.abs(rotY) + Math.abs(rotX) + Math.abs(gamepad1.right_stick_x), 1));
+        packet.fieldOverlay().setStroke("#00BFFF");
+        Drawing.drawRobot(
+                packet.fieldOverlay(),
+                new Pose2d(robot.getX(), robot.getY(), robot.getHeadingRadians())
+        );
 
         dashboard.sendTelemetryPacket(packet);
     }
