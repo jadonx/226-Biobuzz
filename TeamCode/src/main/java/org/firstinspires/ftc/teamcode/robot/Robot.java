@@ -40,7 +40,7 @@ public class Robot {
         transfer = new Transfer(hardwareMap);
         turret = new Turret(hardwareMap);
         shooter = new Shooter(hardwareMap);
-        flowerIntake = new FlowerIntake(hardwareMap);
+        flowerIntake = new FlowerIntake(hardwareMap, this::getIsolatedFlowerCurrent);
         pinpoint = new Pinpoint(hardwareMap);
         // pinpoint.setPose(PoseStorage.getX(), PoseStorage.getY(), PoseStorage.getHeading());
         pinpoint.setPose(-64, 66, 0);
@@ -121,12 +121,6 @@ public class Robot {
     }
 
     private void updateFlowerIntake() {
-        double current = expansionHub.getCurrent(CurrentUnit.AMPS)
-                - drivetrain.getCurrent()
-                - intake.getCurrent()
-                - transfer.getCurrent()
-                - shooter.getCurrent();
-
         if (gamepad1.aWasPressed() && !flowerIntakeMoving) {
             flowerIntakeMoving = true;
         }
@@ -134,13 +128,21 @@ public class Robot {
         if (flowerIntakeMoving) {
             double power = flowerIntakeIsUp ? -1.0 : 1.0;
 
-            boolean stalled = flowerIntake.update(power, current);
+            boolean stalled = flowerIntake.update(power);
 
             if (stalled) {
                 flowerIntakeMoving = false;
                 flowerIntakeIsUp = !flowerIntakeIsUp;
             }
         }
+    }
+
+    private double getIsolatedFlowerCurrent() {
+        return expansionHub.getCurrent(CurrentUnit.AMPS)
+                - drivetrain.getCurrent()
+                - intake.getCurrent()
+                - transfer.getCurrent()
+                - shooter.getCurrent();
     }
 
     private void updatePinpoint() {
@@ -150,30 +152,9 @@ public class Robot {
         pinpoint.update();
     }
 
-    public double getFrontLeft() {
-        return drivetrain.getFrontLeftPower();
-    }
-
-    public double getFrontRight() {
-        return drivetrain.getFrontRight();
-    }
-
-    public double getBackLeft() {
-        return drivetrain.getBackLeft();
-    }
-
-    public double getBackRight() {
-        return drivetrain.getBackRight();
-    }
-
     public double getHeadingDegrees() {
         return drivetrain.getHeadingDegrees();
     }
-
-//    public double getHeadingRadians() {
-//        return drivetrain.getHeadingRadians();
-//    }
-
     public double getShooterCurrentRPM() {
         return shooter.getCurrentRPM();
     }

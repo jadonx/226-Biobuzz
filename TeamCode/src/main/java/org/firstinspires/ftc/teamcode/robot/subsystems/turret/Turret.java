@@ -12,7 +12,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 @Config
 public class Turret {
     // TODO: enter total num of ticks for full 360 rotation
-    public static double totalTicks = 1050.0; // adjust
+    public static double totalTicks = 1113.0;
     public static double TPD = totalTicks / 360.0;//ticks per degree
 
     public static double kP = 0.008; // adjust
@@ -30,7 +30,6 @@ public class Turret {
         turret.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
     }
 
-
     public void update() {
         int currentTicks = turret.getCurrentPosition();
         double currentAngle = currentTicks / TPD;
@@ -38,10 +37,10 @@ public class Turret {
         // normalize targetAngle to [-180, 180]
         double safeTarget = targetAngle;
         while (safeTarget > 270) { // 180
-            safeTarget -= 375;
+            safeTarget -= 360;
         }
         while (safeTarget <= -90) { // -180
-            safeTarget += 375;
+            safeTarget += 360;
         }
         // forces rotation back through 0 instead of crossing ±180
         double error = safeTarget - currentAngle;
@@ -105,7 +104,7 @@ public class Turret {
         };
     }
 
-    public Action setTargetRPMAction(double angle) {
+    public Action setTargetAngleAction(double angle) {
         return new InstantAction(() -> setTargetAngle(angle));
     }
 
