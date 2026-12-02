@@ -25,8 +25,8 @@ public class Shooter implements Subsystem {
     private final List<VoltageSensor> voltageSensors;
 
     // Feedforward + P
-    public static double kS = 0.14;
-    public static double kV = 0.000375;
+    public static double kS = 0.11;
+    public static double kV = 0.00038;
     public static double kP = 0;
 
     // Battery compensation
