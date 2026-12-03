@@ -61,19 +61,33 @@ public class RedSoloAuto extends LinearOpMode {
                         shooter.updateAction(),
                         new SequentialAction(
                                 turret.setTargetAngleAction(-95),
-                                shooter.setTargetRPMAction(4400),
+                                shooter.setTargetRPMAction(4600),
                                 shooter.waitUntilAtSpeedAction(),
                                 new ParallelAction(
                                         intake.runForSeconds(2, 1),
-                                        transfer.runForSeconds(2, 1)
+                                        transfer.runForSeconds(2, 0.5)
                                 ),
                                 intake.stopIntake(),
                                 transfer.stopTransfer(),
                                 new ParallelAction(
-                                        AutoPaths.driveToIntake(drive),
+                                        AutoPaths.driveToRedFlowerIntake(drive),
                                         flowerIntake.deployDown(),
                                         intake.startIntake(1)
-                                )
+                                ),
+                                new ParallelAction(
+                                        AutoPaths.driveToOppositeRedGoal(drive),
+                                        turret.setTargetAngleAction(-82)
+                                ),
+                                shooter.waitUntilAtSpeedAction(),
+                                flowerIntake.retractUp(),
+                                new ParallelAction(
+                                        intake.runForSeconds(2, 1),
+                                        transfer.runForSeconds(2, 0.5)
+                                ),
+                                AutoPaths.driveToRedPark(drive),
+                                shooter.stopAction(),
+                                intake.stopIntake(),
+                                transfer.stopTransfer()
                         )
                 )
         );

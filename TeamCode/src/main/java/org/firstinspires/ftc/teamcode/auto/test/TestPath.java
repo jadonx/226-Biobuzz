@@ -35,7 +35,7 @@ public class TestPath extends LinearOpMode {
 
         Actions.runBlocking(
                 new SequentialAction(
-                        AutoPaths.driveToIntake(drive)
+                        AutoPaths.driveToRedFlowerIntake(drive)
                 )
         );
     }

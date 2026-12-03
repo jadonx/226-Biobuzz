@@ -94,11 +94,11 @@ public class FlowerIntake implements Subsystem {
     }
 
     public Action deployDown() {
-        return moveUntilStall(1.0, 4.5);
+        return moveUntilStall(-1.0, 4.5);
     }
 
     public Action retractUp() {
-        return moveUntilStall(-1.0, 4.5);
+        return moveUntilStall(1.0, 4.5);
     }
 
 }
