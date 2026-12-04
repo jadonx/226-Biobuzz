@@ -16,13 +16,16 @@ public class AutoPaths {
     public static final VelConstraint FLOWER_INTAKE = new TranslationalVelConstraint(25);
     public static final VelConstraint NORMAL = new TranslationalVelConstraint(30);
 
+    // SOLO AUTO
     public static final Pose2d START_POSE = new Pose2d(59, -23, Math.toRadians(180));
     public static final Pose2d PRE_INTAKE = new Pose2d(22, -45, Math.toRadians(270));
-    public static final Pose2d INTAKE_POSE = new Pose2d(22, -56, Math.toRadians(270));
+    public static final Pose2d INTAKE_POSE = new Pose2d(22, -58, Math.toRadians(270));
     public static final Pose2d INTAKE_POSE_RETRACT = new Pose2d(28 , -46, Math.toRadians(270));
-    public static final Pose2d DRIVE_TO_SHOOT_2_POSE = new Pose2d(-45.8, -27.5, Math.toRadians(0));
+    public static final Pose2d DRIVE_TO_SHOOT_2_POSE = new Pose2d(-42.8, -24.5, Math.toRadians(0));
     public static final Pose2d SHOOT_2_POSE = new Pose2d(-69.5, -7, Math.toRadians(0));
     public static final Pose2d PARK_POSE = new Pose2d(-51.5 , -63, Math.toRadians(90));
+
+    // DUO AUTO
 
     public static Pose2d getPose(Pose2d redPose, Alliance alliance) {
         if (alliance == Alliance.RED) {
@@ -30,37 +33,48 @@ public class AutoPaths {
         }
         // Mirror across X-axis (flip Y and negate heading)
         return new Pose2d(
-                redPose.position.x,
+                -redPose.position.x,
                 -redPose.position.y,
-                -redPose.heading.toDouble()
+                getAngle(redPose.heading.toDouble(), alliance)
         );
     }
 
     public static double getAngle(double redAngleRad, Alliance alliance) {
-        return (alliance == Alliance.RED) ? redAngleRad : -redAngleRad;
+        return (alliance == Alliance.RED) ? redAngleRad : redAngleRad + Math.toRadians(180);
     }
 
-    public static Action driveToRedFlowerIntake(MecanumDrive drive) {
-        return drive.actionBuilder(START_POSE)
-                .strafeToLinearHeading(PRE_INTAKE.position, PRE_INTAKE.heading, NORMAL)
-                .strafeTo(INTAKE_POSE.position, FLOWER_INTAKE)
+    public static Action driveToRedFlowerIntake(MecanumDrive drive, Alliance alliance) {
+        Pose2d start = getPose(START_POSE, alliance);
+        Pose2d preIntake = getPose(PRE_INTAKE, alliance);
+        Pose2d intake = getPose(INTAKE_POSE, alliance);
+
+        return drive.actionBuilder(start)
+                .strafeToLinearHeading(preIntake.position, preIntake.heading, NORMAL)
+                .strafeTo(intake.position, FLOWER_INTAKE)
                 .waitSeconds(1)
 //                .strafeTo(INTAKE_POSE_RETRACT.position, SLOW)
 //                .strafeTo(INTAKE_POSE.position, SLOW)
                 .build();
     }
 
-    public static Action driveToOppositeRedGoal(MecanumDrive drive) {
-        return drive.actionBuilder(INTAKE_POSE)
-                .strafeToSplineHeading(DRIVE_TO_SHOOT_2_POSE.position, DRIVE_TO_SHOOT_2_POSE.heading, NORMAL)
-                .splineToConstantHeading(SHOOT_2_POSE.position, Math.toRadians(135))
+    public static Action driveToOppositeGoal(MecanumDrive drive, Alliance alliance) {
+        Pose2d intake = getPose(INTAKE_POSE, alliance);
+        Pose2d driveToShoot = getPose(DRIVE_TO_SHOOT_2_POSE, alliance);
+        Pose2d shoot2Position = getPose(SHOOT_2_POSE, alliance);
+
+        return drive.actionBuilder(intake)
+                .strafeToSplineHeading(driveToShoot.position, driveToShoot.heading, NORMAL)
+                .splineToConstantHeading(shoot2Position.position, getAngle(Math.toRadians(135), alliance))
                 .build();
     }
 
-    public static Action driveToRedPark(MecanumDrive drive) {
-        return drive.actionBuilder(SHOOT_2_POSE)
-                .setTangent(Math.toRadians(0))
-                .splineToSplineHeading(new Pose2d(PARK_POSE.position, PARK_POSE.heading), Math.toRadians(-90), NORMAL)
+    public static Action driveToRedPark(MecanumDrive drive, Alliance alliance) {
+        Pose2d shoot2Position = getPose(SHOOT_2_POSE, alliance);
+        Pose2d parkPosition = getPose(PARK_POSE, alliance);
+
+        return drive.actionBuilder(shoot2Position)
+                .setTangent(getAngle(Math.toRadians(0), alliance))
+                .splineToSplineHeading(new Pose2d(parkPosition.position, parkPosition.heading), getAngle(Math.toRadians(-90), alliance), NORMAL)
                 .build();
     }
 }
