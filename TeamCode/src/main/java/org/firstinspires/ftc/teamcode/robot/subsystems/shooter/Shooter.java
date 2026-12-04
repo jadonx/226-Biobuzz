@@ -210,7 +210,7 @@ public class Shooter implements Subsystem {
         return new Action() {
             @Override
             public boolean run(@NonNull TelemetryPacket packet) {
-                return !(Math.abs(getTargetRPM() - getCurrentRPM()) < 100); // keep waiting (true) until at speed (false)
+                return !(Math.abs(getTargetRPM() - getCurrentRPM()) < 150); // keep waiting (true) until at speed (false)
             }
         };
     }

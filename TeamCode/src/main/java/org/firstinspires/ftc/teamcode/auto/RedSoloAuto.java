@@ -61,7 +61,7 @@ public class RedSoloAuto extends LinearOpMode {
                         shooter.updateAction(),
                         new SequentialAction(
                                 turret.setTargetAngleAction(-95),
-                                shooter.setTargetRPMAction(4600),
+                                shooter.setTargetRPMAction(4300),
                                 shooter.waitUntilAtSpeedAction(),
                                 new ParallelAction(
                                         intake.runForSeconds(2, 1),
@@ -76,7 +76,7 @@ public class RedSoloAuto extends LinearOpMode {
                                 ),
                                 new ParallelAction(
                                         AutoPaths.driveToOppositeRedGoal(drive),
-                                        turret.setTargetAngleAction(-82)
+                                        turret.setTargetAngleAction(-90)
                                 ),
                                 shooter.waitUntilAtSpeedAction(),
                                 flowerIntake.retractUp(),

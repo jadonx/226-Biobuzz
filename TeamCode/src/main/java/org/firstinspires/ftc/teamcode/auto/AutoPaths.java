@@ -8,17 +8,37 @@ import com.acmerobotics.roadrunner.VelConstraint;
 import org.firstinspires.ftc.teamcode.auto.roadrunner.MecanumDrive;
 
 public class AutoPaths {
-    // Velocity constraints
-    public static final VelConstraint FLOWER_INTAKE = new TranslationalVelConstraint(50);
-    public static final VelConstraint NORMAL = new TranslationalVelConstraint(60);
+    public enum Alliance {
+        RED, BLUE
+    }
 
-    public static final Pose2d START_POSE = new Pose2d(64, -11, Math.toRadians(180));
-    public static final Pose2d PRE_INTAKE = new Pose2d(28, -35 , Math.toRadians(270));
-    public static final Pose2d INTAKE_POSE = new Pose2d(28 , -52, Math.toRadians(270));
+    // Velocity constraints
+    public static final VelConstraint FLOWER_INTAKE = new TranslationalVelConstraint(25);
+    public static final VelConstraint NORMAL = new TranslationalVelConstraint(30);
+
+    public static final Pose2d START_POSE = new Pose2d(59, -23, Math.toRadians(180));
+    public static final Pose2d PRE_INTAKE = new Pose2d(22, -45, Math.toRadians(270));
+    public static final Pose2d INTAKE_POSE = new Pose2d(22, -56, Math.toRadians(270));
     public static final Pose2d INTAKE_POSE_RETRACT = new Pose2d(28 , -46, Math.toRadians(270));
-    public static final Pose2d DRIVE_TO_SHOOT_2_POSE = new Pose2d(-36, -36, Math.toRadians(0));
-    public static final Pose2d SHOOT_2_POSE = new Pose2d(-64, -4, Math.toRadians(0));
-    public static final Pose2d PARK_POSE = new Pose2d(-38, -50, Math.toRadians(90));
+    public static final Pose2d DRIVE_TO_SHOOT_2_POSE = new Pose2d(-45.8, -27.5, Math.toRadians(0));
+    public static final Pose2d SHOOT_2_POSE = new Pose2d(-69.5, -7, Math.toRadians(0));
+    public static final Pose2d PARK_POSE = new Pose2d(-51.5 , -63, Math.toRadians(90));
+
+    public static Pose2d getPose(Pose2d redPose, Alliance alliance) {
+        if (alliance == Alliance.RED) {
+            return redPose;
+        }
+        // Mirror across X-axis (flip Y and negate heading)
+        return new Pose2d(
+                redPose.position.x,
+                -redPose.position.y,
+                -redPose.heading.toDouble()
+        );
+    }
+
+    public static double getAngle(double redAngleRad, Alliance alliance) {
+        return (alliance == Alliance.RED) ? redAngleRad : -redAngleRad;
+    }
 
     public static Action driveToRedFlowerIntake(MecanumDrive drive) {
         return drive.actionBuilder(START_POSE)
