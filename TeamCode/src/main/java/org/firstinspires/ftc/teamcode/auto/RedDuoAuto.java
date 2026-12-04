@@ -1,0 +1,95 @@
+package org.firstinspires.ftc.teamcode.auto;
+
+import android.security.keystore.SecureKeyImportUnavailableException;
+
+import com.acmerobotics.roadrunner.ParallelAction;
+import com.acmerobotics.roadrunner.Pose2d;
+import com.acmerobotics.roadrunner.RaceAction;
+import com.acmerobotics.roadrunner.SequentialAction;
+import com.acmerobotics.roadrunner.TrajectoryActionBuilder;
+import com.acmerobotics.roadrunner.TranslationalVelConstraint;
+import com.acmerobotics.roadrunner.Vector2d;
+import com.acmerobotics.roadrunner.VelConstraint;
+import com.acmerobotics.roadrunner.ftc.Actions;
+import com.qualcomm.hardware.lynx.LynxModule;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
+import org.firstinspires.ftc.teamcode.auto.roadrunner.MecanumDrive;
+import org.firstinspires.ftc.teamcode.robot.Constants;
+import org.firstinspires.ftc.teamcode.robot.subsystems.flowerintake.FlowerIntake;
+import org.firstinspires.ftc.teamcode.robot.subsystems.intake.Intake;
+import org.firstinspires.ftc.teamcode.robot.subsystems.shooter.Shooter;
+import org.firstinspires.ftc.teamcode.robot.subsystems.transfer.Transfer;
+import org.firstinspires.ftc.teamcode.robot.subsystems.turret.Turret;
+
+@Autonomous(name="RedDuoAuto", group="Auto")
+public class RedDuoAuto extends LinearOpMode {
+    MecanumDrive drive;
+    Intake intake;
+    Transfer transfer;
+    Turret turret;
+    Shooter shooter;
+    FlowerIntake flowerIntake;
+    LynxModule expansionHub;
+
+    @Override
+    public void runOpMode() throws InterruptedException {
+        drive = new MecanumDrive(hardwareMap, AutoPaths.START_POSE);
+        intake = new Intake(hardwareMap);
+        shooter = new Shooter(hardwareMap);
+        transfer = new Transfer(hardwareMap);
+        turret = new Turret(hardwareMap);
+        FlowerIntake flowerIntake = new FlowerIntake(hardwareMap, () ->
+                expansionHub.getCurrent(CurrentUnit.AMPS)
+                        - drive.getCurrent()
+                        - intake.getCurrent()
+                        - transfer.getCurrent()
+                        - shooter.getCurrent()
+        );
+
+        expansionHub = hardwareMap.get(LynxModule.class, Constants.expansionHub);
+
+        waitForStart();
+
+        if (isStopRequested()) return;
+
+        Actions.runBlocking(
+                new ParallelAction(
+                        turret.updateAction(),
+                        shooter.updateAction(),
+                        new SequentialAction(
+                                turret.setTargetAngleAction(-95),
+                                shooter.setTargetRPMAction(4600),
+                                shooter.waitUntilAtSpeedAction(),
+                                new ParallelAction(
+                                        intake.runForSeconds(2, 1),
+                                        transfer.runForSeconds(2, 0.5)
+                                ),
+                                intake.stopIntake(),
+                                transfer.stopTransfer(),
+                                new ParallelAction(
+                                        AutoPaths.driveToRedFlowerIntake(drive),
+                                        flowerIntake.deployDown(),
+                                        intake.startIntake(1)
+                                ),
+                                new ParallelAction(
+                                        AutoPaths.driveToOppositeRedGoal(drive),
+                                        turret.setTargetAngleAction(-82)
+                                ),
+                                shooter.waitUntilAtSpeedAction(),
+                                flowerIntake.retractUp(),
+                                new ParallelAction(
+                                        intake.runForSeconds(2, 1),
+                                        transfer.runForSeconds(2, 0.5)
+                                ),
+                                AutoPaths.driveToRedPark(drive),
+                                shooter.stopAction(),
+                                intake.stopIntake(),
+                                transfer.stopTransfer()
+                        )
+                )
+        );
+    }
+}

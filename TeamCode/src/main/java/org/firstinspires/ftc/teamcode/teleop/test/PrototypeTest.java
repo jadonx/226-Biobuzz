@@ -19,8 +19,6 @@ public class PrototypeTest extends OpMode {
     FtcDashboard dashboard;
     TelemetryPacket packet;
 
-    public static double targetRPM;
-
     @Override
     public void init() {
         robot = new Robot(hardwareMap, gamepad1);
@@ -30,7 +28,7 @@ public class PrototypeTest extends OpMode {
 
     @Override
     public void loop() {
-        robot.update(targetRPM);
+        robot.update();
 
         packet = new TelemetryPacket(false);
 

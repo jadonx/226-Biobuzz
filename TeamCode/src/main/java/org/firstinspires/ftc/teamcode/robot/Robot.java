@@ -54,14 +54,14 @@ public class Robot {
         this.gamepad1 = gamepad1;
     }
 
-    public void update(double targetRPM) {
+    public void update() {
         updatePinpoint();
 
         updateDrive();
         updateIntake();
         updateTransfer();
         updateTurret();
-        updateShooter(targetRPM);
+        updateShooter();
         updateFlowerIntake();
         updateIndicator();
 
@@ -110,13 +110,13 @@ public class Robot {
         turret.update();
     }
 
-    private void updateShooter(double targetRPM) {
+    private void updateShooter() {
         if (gamepad1.yWasPressed()) {
             runShooter = !runShooter;
         }
 
         if (runShooter) {
-            shooter.setTargetRPM(targetRPM); // 11.21947 * pinpoint.getDistanceTo(pinpoint.getClosestRedGoal()) + 3721.01098 + 100
+            shooter.setTargetRPM(11.21947 * pinpoint.getDistanceTo(pinpoint.getClosestRedGoal()) + 3721.01098 + 100);
         } else {
             shooter.setTargetRPM(0.0);
         }

@@ -20,6 +20,14 @@ public class AutoPaths {
     public static final Pose2d SHOOT_2_POSE = new Pose2d(-64, -4, Math.toRadians(0));
     public static final Pose2d PARK_POSE = new Pose2d(-38, -50, Math.toRadians(90));
 
+    // Red duo auto paths
+    public static final Pose2d DUO_START_POSE = new Pose2d(-65, -12, Math.toRadians(0));
+    public static final Pose2d DUO_PRE_INTAKE = new Pose2d(-41, -24, Math.toRadians(180));
+    public static final Pose2d DUO_INTAKE_POSE = new Pose2d(-56, -24, Math.toRadians(180));
+    public static final Pose2d DUO_DRIVE_TO_START_POSE = new Pose2d(-41, -12, Math.toRadians(0));
+    public static final Pose2d DUO_PARK_POSE = new Pose2d(-27, -65, Math.toRadians(90));
+
+
     public static Action driveToRedFlowerIntake(MecanumDrive drive) {
         return drive.actionBuilder(START_POSE)
                 .strafeToLinearHeading(PRE_INTAKE.position, PRE_INTAKE.heading, NORMAL)
@@ -42,5 +50,9 @@ public class AutoPaths {
                 .setTangent(Math.toRadians(0))
                 .splineToSplineHeading(new Pose2d(PARK_POSE.position, PARK_POSE.heading), Math.toRadians(-90), NORMAL)
                 .build();
+    }
+
+    public static Action driveToRedFlower() {
+
     }
 }
