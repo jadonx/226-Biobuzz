@@ -112,9 +112,11 @@ public class Turret {
         return turret.getCurrentPosition();
     }
 
-    public void initializeTurret() {
+    public void resetTurretEncoder() {
         turret.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+    }
 
+    public void setTurretBehavior() {
         turret.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         turret.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
     }

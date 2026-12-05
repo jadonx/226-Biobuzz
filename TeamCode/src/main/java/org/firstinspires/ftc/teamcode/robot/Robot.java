@@ -44,6 +44,7 @@ public class Robot {
         intake = new Intake(hardwareMap);
         transfer = new Transfer(hardwareMap);
         turret = new Turret(hardwareMap);
+        turret.setTurretBehavior();
         shooter = new Shooter(hardwareMap);
         flowerIntake = new FlowerIntake(hardwareMap, this::getIsolatedFlowerCurrent);
         indicator = new RGBIndicator(hardwareMap);
@@ -178,6 +179,10 @@ public class Robot {
         indicator.update(shooter.getCurrentRPM(), shooter.getTargetRPM());
     }
 
+    public void resetPinpointZero() {
+        pinpoint.setPose(0, 0, 0);
+    }
+
     private void updatePinpoint() {
         if (gamepad1.dpadUpWasPressed()) {
             pinpoint.setPose(-64 , 66, 0);
@@ -254,11 +259,11 @@ public class Robot {
         return shooter.getPower();
     }
 
-    public double getCurrentAngle() {
+    public double getTurretCurrentAngle() {
         return turret.getCurrentAngle();
     }
 
-    public double getTargetAngle() {
+    public double getTurretTargetAngle() {
         return turret.getTargetAngle();
     }
 }

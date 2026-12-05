@@ -7,15 +7,20 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import org.firstinspires.ftc.teamcode.auto.AutoPaths;
 import org.firstinspires.ftc.teamcode.auto.roadrunner.MecanumDrive;
 import org.firstinspires.ftc.teamcode.robot.subsystems.pinpoint.PoseStorage;
+import org.firstinspires.ftc.teamcode.robot.subsystems.turret.Turret;
 
 @Autonomous(name = "TestPoseStorage", group = "Test")
 public class TestPoseStorage extends LinearOpMode {
     Pose2d startPose = AutoPaths.getPose(AutoPaths.SOLO_START_POSE, AutoPaths.Alliance.RED);
     MecanumDrive drive;
+    Turret turret;
 
     @Override
     public void runOpMode() throws InterruptedException {
         drive = new MecanumDrive(hardwareMap, startPose);
+        turret = new Turret(hardwareMap);
+        turret.resetTurretEncoder();
+        turret.setTurretBehavior();
         PoseStorage.updateFromRoadRunner(startPose);
 
         while (!isStarted() && !isStopRequested()) {

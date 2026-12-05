@@ -17,13 +17,13 @@ public class AutoPaths {
     public static final VelConstraint NORMAL = new TranslationalVelConstraint(30);
 
     // SOLO AUTO
-    public static final Pose2d SOLO_START_POSE = new Pose2d(59, -23, Math.toRadians(180));
-    public static final Pose2d SOLO_PRE_INTAKE = new Pose2d(22, -45, Math.toRadians(270));
-    public static final Pose2d SOLO_INTAKE_POSE = new Pose2d(22, -58, Math.toRadians(270));
-    public static final Pose2d SOLO_INTAKE_POSE_RETRACT = new Pose2d(28 , -46, Math.toRadians(270));
-    public static final Pose2d SOLO_DRIVE_TO_SHOOT_2_POSE = new Pose2d(-42.8, -24.5, Math.toRadians(0));
-    public static final Pose2d SOLO_SHOOT_2_POSE = new Pose2d(-69.5, -7, Math.toRadians(0));
-    public static final Pose2d SOLO_PARK_POSE = new Pose2d(-51.5 , -63, Math.toRadians(90));
+    public static final Pose2d SOLO_START_POSE = new Pose2d(64, -18, Math.toRadians(180));
+    public static final Pose2d SOLO_PRE_INTAKE = new Pose2d(26, -46, Math.toRadians(270));
+    public static final Pose2d SOLO_INTAKE_POSE = new Pose2d(26, -56, Math.toRadians(270));
+    public static final Pose2d SOLO_INTAKE_POSE_RETRACT = new Pose2d(28, -46, Math.toRadians(270));
+    public static final Pose2d SOLO_DRIVE_TO_SHOOT_2_POSE = new Pose2d(-39, -31, Math.toRadians(0));
+    public static final Pose2d SOLO_SHOOT_2_POSE = new Pose2d(-64, 0, Math.toRadians(0));
+    public static final Pose2d SOLO_PARK_POSE = new Pose2d(-51, -55, Math.toRadians(90));
 
     // DUO AUTO
     public static final Pose2d DUO_START_POSE = new Pose2d(-69, -1, Math.toRadians(0)); // -65 -12

@@ -60,9 +60,9 @@ public class RedDuoAuto extends LinearOpMode {
                         turret.updateAction(),
                         shooter.updateAction(),
                         new SequentialAction(
-                                turret.setTargetAngleAction(85),
+                                turret.setTargetAngleAction(-5),
                                 shooter.setTargetRPMAction(4300),
-                                shooter.waitUntilAtSpeedAction(),
+                                shooter.waitUntilAtSpeedAction(5),
                                 new ParallelAction(
                                         intake.runForSeconds(2, 1),
                                         transfer.runForSeconds(2, 0.5)
@@ -76,9 +76,9 @@ public class RedDuoAuto extends LinearOpMode {
                                 ),
                                 new ParallelAction(
                                         AutoPaths.driveToRedStartDuo(drive, AutoPaths.Alliance.RED),
-                                        turret.setTargetAngleAction(85)
+                                        turret.setTargetAngleAction(-5)
                                 ),
-                                shooter.waitUntilAtSpeedAction(),
+                                shooter.waitUntilAtSpeedAction(5),
                                 flowerIntake.retractUp(),
                                 new ParallelAction(
                                         intake.runForSeconds(2, 1),

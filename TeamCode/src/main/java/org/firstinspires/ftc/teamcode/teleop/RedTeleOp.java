@@ -39,12 +39,11 @@ public class RedTeleOp extends OpMode {
         packet.put("Target RPM", robot.getTargetRPM());
         packet.put("Current RPM", robot.getCurrentRPM());
         packet.put("Distance", robot.getDistance());
-//        packet.put("X", robot.getX());
-//        packet.put("Y", robot.getY());
-//        packet.put("Error", robot.getTurretAngleError());
-//        packet.put("Target Angle", robot.getTargetAngle());
-//        packet.put("Current Angle", robot.getCurrentAngle());
-
+        packet.put("X", robot.getX());
+        packet.put("Y", robot.getY());
+        packet.put("Error", robot.getTurretAngleError());
+        packet.put("Target Angle", robot.getTurretTargetAngle());
+        packet.put("Current Angle", robot.getTurretCurrentAngle());
 
         packet.fieldOverlay().drawImage("/images/biobuzz-field-image.png", 72, 72, 144, 144, Math.PI, 72, 72, true);
 

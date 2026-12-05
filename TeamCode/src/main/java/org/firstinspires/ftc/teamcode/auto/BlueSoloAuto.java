@@ -44,7 +44,8 @@ public class BlueSoloAuto extends LinearOpMode {
         shooter = new Shooter(hardwareMap);
         transfer = new Transfer(hardwareMap);
         turret = new Turret(hardwareMap);
-        turret.initializeTurret();
+        turret.resetTurretEncoder();
+        turret.setTurretBehavior();
         flowerIntake = new FlowerIntake(hardwareMap, () ->
                 expansionHub.getCurrent(CurrentUnit.AMPS)
                         - drive.getCurrent()
@@ -65,9 +66,9 @@ public class BlueSoloAuto extends LinearOpMode {
                         turret.updateAction(),
                         shooter.updateAction(),
                         new SequentialAction(
-                                turret.setTargetAngleAction(85),
+                                turret.setTargetAngleAction(-5),
                                 shooter.setTargetRPMAction(4300),
-                                shooter.waitUntilAtSpeedAction(),
+                                shooter.waitUntilAtSpeedAction(5),
                                 new ParallelAction(
                                         intake.runForSeconds(2, 1),
                                         transfer.runForSeconds(2, 0.5)
@@ -81,9 +82,9 @@ public class BlueSoloAuto extends LinearOpMode {
                                 ),
                                 new ParallelAction(
                                         AutoPaths.driveToOppositeGoal(drive, AutoPaths.Alliance.BLUE),
-                                        turret.setTargetAngleAction(90)
+                                        turret.setTargetAngleAction(0)
                                 ),
-                                shooter.waitUntilAtSpeedAction(),
+                                shooter.waitUntilAtSpeedAction(5),
                                 flowerIntake.retractUp(),
                                 new ParallelAction(
                                         intake.runForSeconds(2, 1),

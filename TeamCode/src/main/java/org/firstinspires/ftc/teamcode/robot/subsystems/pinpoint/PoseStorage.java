@@ -53,7 +53,7 @@ public class PoseStorage {
         // Pinpoint Y+ = RR X+  =>  pinpointY = rrX
         xCoord = -rrY;
         yCoord = rrX;
-        heading = normalizeDegrees(rrDeg - 90.0);
+        heading = normalizeDegrees(rrDeg + 90.0);
     }
 
     private static double normalizeDegrees(double deg) {

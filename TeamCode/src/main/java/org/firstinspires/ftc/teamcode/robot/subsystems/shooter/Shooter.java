@@ -11,6 +11,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.robot.Constants;
@@ -206,11 +207,25 @@ public class Shooter implements Subsystem {
         return new InstantAction(() -> setTargetRPM(0));
     }
 
-    public Action waitUntilAtSpeedAction() {
+    public Action waitUntilAtSpeedAction(double timeoutSeconds) {
         return new Action() {
+            private ElapsedTime timer;
+            private boolean initialized = false;
+
             @Override
             public boolean run(@NonNull TelemetryPacket packet) {
-                return !(Math.abs(getTargetRPM() - getCurrentRPM()) < 100); // keep waiting (true) until at speed (false)
+                if (!initialized) {
+                    timer = new ElapsedTime();
+                    initialized = true;
+                }
+
+                boolean reachedRPM = Math.abs(getTargetRPM() - getCurrentRPM()) < 150;
+
+                if (reachedRPM || timer.seconds() >= timeoutSeconds) {
+                    return false;
+                }
+
+                return true;
             }
         };
     }
