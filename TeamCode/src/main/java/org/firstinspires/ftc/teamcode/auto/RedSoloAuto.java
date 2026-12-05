@@ -36,7 +36,7 @@ public class RedSoloAuto extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-        drive = new MecanumDrive(hardwareMap, AutoPaths.START_POSE);
+        drive = new MecanumDrive(hardwareMap, AutoPaths.getPose(AutoPaths.START_POSE, AutoPaths.Alliance.RED));
         intake = new Intake(hardwareMap);
         shooter = new Shooter(hardwareMap);
         transfer = new Transfer(hardwareMap);
@@ -61,7 +61,7 @@ public class RedSoloAuto extends LinearOpMode {
                         shooter.updateAction(),
                         new SequentialAction(
                                 turret.setTargetAngleAction(-95),
-                                shooter.setTargetRPMAction(4600),
+                                shooter.setTargetRPMAction(4300),
                                 shooter.waitUntilAtSpeedAction(),
                                 new ParallelAction(
                                         intake.runForSeconds(2, 1),
@@ -70,13 +70,13 @@ public class RedSoloAuto extends LinearOpMode {
                                 intake.stopIntake(),
                                 transfer.stopTransfer(),
                                 new ParallelAction(
-                                        AutoPaths.driveToRedFlowerIntake(drive),
+                                        AutoPaths.driveToRedFlowerIntake(drive, AutoPaths.Alliance.RED),
                                         flowerIntake.deployDown(),
                                         intake.startIntake(1)
                                 ),
                                 new ParallelAction(
-                                        AutoPaths.driveToOppositeRedGoal(drive),
-                                        turret.setTargetAngleAction(-82)
+                                        AutoPaths.driveToOppositeGoal(drive, AutoPaths.Alliance.RED),
+                                        turret.setTargetAngleAction(-90)
                                 ),
                                 shooter.waitUntilAtSpeedAction(),
                                 flowerIntake.retractUp(),
@@ -84,7 +84,7 @@ public class RedSoloAuto extends LinearOpMode {
                                         intake.runForSeconds(2, 1),
                                         transfer.runForSeconds(2, 0.5)
                                 ),
-                                AutoPaths.driveToRedPark(drive),
+                                AutoPaths.driveToRedPark(drive, AutoPaths.Alliance.RED),
                                 shooter.stopAction(),
                                 intake.stopIntake(),
                                 transfer.stopTransfer()

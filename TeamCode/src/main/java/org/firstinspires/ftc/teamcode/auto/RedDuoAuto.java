@@ -27,16 +27,16 @@ import org.firstinspires.ftc.teamcode.robot.subsystems.turret.Turret;
 @Autonomous(name="RedDuoAuto", group="Auto")
 public class RedDuoAuto extends LinearOpMode {
     MecanumDrive drive;
+    Shooter shooter;
     Intake intake;
     Transfer transfer;
     Turret turret;
-    Shooter shooter;
     FlowerIntake flowerIntake;
     LynxModule expansionHub;
 
     @Override
     public void runOpMode() throws InterruptedException {
-        drive = new MecanumDrive(hardwareMap, AutoPaths.START_POSE);
+        drive = new MecanumDrive(hardwareMap, AutoPaths.getPose(AutoPaths.DUO_START_POSE, AutoPaths.Alliance.RED));
         intake = new Intake(hardwareMap);
         shooter = new Shooter(hardwareMap);
         transfer = new Transfer(hardwareMap);
@@ -60,8 +60,8 @@ public class RedDuoAuto extends LinearOpMode {
                         turret.updateAction(),
                         shooter.updateAction(),
                         new SequentialAction(
-                                turret.setTargetAngleAction(-95),
-                                shooter.setTargetRPMAction(4600),
+                                turret.setTargetAngleAction(85),
+                                shooter.setTargetRPMAction(4300),
                                 shooter.waitUntilAtSpeedAction(),
                                 new ParallelAction(
                                         intake.runForSeconds(2, 1),
@@ -70,13 +70,13 @@ public class RedDuoAuto extends LinearOpMode {
                                 intake.stopIntake(),
                                 transfer.stopTransfer(),
                                 new ParallelAction(
-                                        AutoPaths.driveToRedFlowerIntake(drive),
+                                        AutoPaths.driveToRedFlowerIntakeDuo(drive, AutoPaths.Alliance.RED),
                                         flowerIntake.deployDown(),
                                         intake.startIntake(1)
                                 ),
                                 new ParallelAction(
-                                        AutoPaths.driveToOppositeRedGoal(drive),
-                                        turret.setTargetAngleAction(-82)
+                                        AutoPaths.driveToRedStartDuo(drive, AutoPaths.Alliance.RED),
+                                        turret.setTargetAngleAction(85)
                                 ),
                                 shooter.waitUntilAtSpeedAction(),
                                 flowerIntake.retractUp(),
@@ -84,7 +84,7 @@ public class RedDuoAuto extends LinearOpMode {
                                         intake.runForSeconds(2, 1),
                                         transfer.runForSeconds(2, 0.5)
                                 ),
-                                AutoPaths.driveToRedPark(drive),
+                                AutoPaths.driveToRedParkDuo(drive, AutoPaths.Alliance.RED),
                                 shooter.stopAction(),
                                 intake.stopIntake(),
                                 transfer.stopTransfer()

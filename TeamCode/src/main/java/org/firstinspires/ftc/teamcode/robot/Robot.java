@@ -47,7 +47,7 @@ public class Robot {
         indicator = new RGBIndicator(hardwareMap);
         pinpoint = new Pinpoint(hardwareMap);
         // pinpoint.setPose(PoseStorage.getX(), PoseStorage.getY(), PoseStorage.getHeading());
-        pinpoint.setPose(-64, 66, 0);
+        pinpoint.setPose(-64, 65, 0);
 
         expansionHub = hardwareMap.get(LynxModule.class, Constants.expansionHub);
 
@@ -98,7 +98,7 @@ public class Robot {
         if (gamepad1.left_trigger > 0) {
             transfer.update(-gamepad1.left_trigger);
         } else if (runTransfer) {
-            transfer.update(1.0);
+            transfer.update(0.6);
         } else {
             transfer.update(0.0);
         }
@@ -116,7 +116,7 @@ public class Robot {
         }
 
         if (runShooter) {
-            shooter.setTargetRPM(11.21947 * pinpoint.getDistanceTo(pinpoint.getClosestRedGoal()) + 3721.01098 + 100);
+            shooter.setTargetRPM(11.21947 * pinpoint.getDistanceTo(pinpoint.getClosestBlueGoal()) + 3721.01098);
         } else {
             shooter.setTargetRPM(0.0);
         }
@@ -155,7 +155,7 @@ public class Robot {
 
     private void updatePinpoint() {
         if (gamepad1.dpadUpWasPressed()) {
-            pinpoint.setPose(-64 , 66, 0);
+            pinpoint.setPose(-64 , 65, 0);
         }
 
         pinpoint.update();
