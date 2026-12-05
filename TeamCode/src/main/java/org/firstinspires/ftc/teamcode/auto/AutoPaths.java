@@ -26,6 +26,11 @@ public class AutoPaths {
     public static final Pose2d PARK_POSE = new Pose2d(-51.5 , -63, Math.toRadians(90));
 
     // DUO AUTO
+    public static final Pose2d DUO_START_POSE = new Pose2d(-69, -1, Math.toRadians(0)); // -65 -12
+    public static final Pose2d DUO_PRE_INTAKE = new Pose2d(-46, -28, Math.toRadians(180)); // -41 -24
+    public static final Pose2d DUO_INTAKE_POSE = new Pose2d(-62, -28, Math.toRadians(180));
+    public static final Pose2d DUO_DRIVE_TO_START_POSE = new Pose2d(-45, -1, Math.toRadians(0));
+    public static final Pose2d DUO_PARK_POSE = new Pose2d(-34, -64, Math.toRadians(90));
 
     public static Pose2d getPose(Pose2d redPose, Alliance alliance) {
         if (alliance == Alliance.RED) {
