@@ -25,8 +25,8 @@ public class Shooter implements Subsystem {
     private final List<VoltageSensor> voltageSensors;
 
     // Feedforward + P
-    public static double kS = 0.11;
-    public static double kV = 0.00038;
+    public static double kS = 0.13;
+    public static double kV = 0.00036;
     public static double kP = 0;
 
     // Battery compensation
@@ -210,7 +210,7 @@ public class Shooter implements Subsystem {
         return new Action() {
             @Override
             public boolean run(@NonNull TelemetryPacket packet) {
-                return !(Math.abs(getTargetRPM() - getCurrentRPM()) < 150); // keep waiting (true) until at speed (false)
+                return !(Math.abs(getTargetRPM() - getCurrentRPM()) < 100); // keep waiting (true) until at speed (false)
             }
         };
     }

@@ -39,7 +39,7 @@ public class RedSoloAuto extends LinearOpMode {
     public void runOpMode() throws InterruptedException {
         expansionHub = hardwareMap.get(LynxModule.class, Constants.expansionHub);
 
-        drive = new MecanumDrive(hardwareMap, AutoPaths.getPose(AutoPaths.START_POSE, AutoPaths.Alliance.RED));
+        drive = new MecanumDrive(hardwareMap, AutoPaths.getPose(AutoPaths.SOLO_START_POSE, AutoPaths.Alliance.RED));
         intake = new Intake(hardwareMap);
         shooter = new Shooter(hardwareMap);
         transfer = new Transfer(hardwareMap);
@@ -53,7 +53,7 @@ public class RedSoloAuto extends LinearOpMode {
                         - shooter.getCurrent()
         );
 
-        PoseStorage.updateFromRoadRunner(AutoPaths.getPose(AutoPaths.START_POSE, AutoPaths.Alliance.RED));
+        PoseStorage.updateFromRoadRunner(AutoPaths.getPose(AutoPaths.SOLO_START_POSE, AutoPaths.Alliance.RED));
 
         waitForStart();
 

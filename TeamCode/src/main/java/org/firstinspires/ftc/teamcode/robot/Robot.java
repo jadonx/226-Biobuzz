@@ -100,7 +100,7 @@ public class Robot {
         if (gamepad1.left_trigger > 0) {
             transfer.update(-gamepad1.left_trigger);
         } else if (runTransfer) {
-            transfer.update(1.0);
+            transfer.update(0.6);
         } else {
             transfer.update(0.0);
         }
