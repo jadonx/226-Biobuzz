@@ -24,15 +24,13 @@ public class Pinpoint implements Subsystem {
 
         pinpoint.setOffsets(Constants.pinpointXOffset, Constants.pinpointYOffset, DistanceUnit.MM);
 
-        pinpoint.resetPosAndIMU();
-        pinpoint.recalibrateIMU();
+//        ElapsedTime timer = new ElapsedTime();
+//        while (timer.milliseconds() < 500) {
+//
+//        }
 
-        ElapsedTime timer = new ElapsedTime();
-        while (timer.milliseconds() < 500) {
-
-        }
-
-        pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, -64, 66, AngleUnit.DEGREES, 0));
+        pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, PoseStorage.getX(), PoseStorage.getY(), AngleUnit.DEGREES, PoseStorage.getHeading()));
+        // pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, -64, 66, AngleUnit.DEGREES, 0));
     }
 
     public void update() {
@@ -49,6 +47,10 @@ public class Pinpoint implements Subsystem {
 
     public void resetPosAndIMU() {
         pinpoint.resetPosAndIMU();
+    }
+
+    public void recalibrateIMU() {
+        pinpoint.recalibrateIMU();
     }
 
     public Pose2D getPose() {

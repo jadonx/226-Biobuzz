@@ -9,6 +9,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.auto.roadrunner.Drawing;
+import org.firstinspires.ftc.teamcode.robot.Constants;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 
 @Config
@@ -23,14 +24,14 @@ public class PrototypeTest extends OpMode {
 
     @Override
     public void init() {
-        robot = new Robot(hardwareMap, gamepad1);
+        robot = new Robot(hardwareMap, gamepad1, Constants.AllianceColor.BLUE);
 
         dashboard = FtcDashboard.getInstance();
     }
 
     @Override
     public void loop() {
-        robot.update(targetRPM);
+        robot.update();
 
         packet = new TelemetryPacket(false);
 

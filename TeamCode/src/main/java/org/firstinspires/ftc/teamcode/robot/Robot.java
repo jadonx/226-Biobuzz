@@ -37,7 +37,9 @@ public class Robot {
     private boolean flowerIntakeIsUp = true;
     private boolean flowerIntakeMoving = false;
 
-    public Robot(HardwareMap hardwareMap, Gamepad gamepad1) {
+    private Constants.AllianceColor allianceColor;
+
+    public Robot(HardwareMap hardwareMap, Gamepad gamepad1, Constants.AllianceColor allianceColor) {
         drivetrain = new Drivetrain(hardwareMap);
         intake = new Intake(hardwareMap);
         transfer = new Transfer(hardwareMap);
@@ -46,26 +48,26 @@ public class Robot {
         flowerIntake = new FlowerIntake(hardwareMap, this::getIsolatedFlowerCurrent);
         indicator = new RGBIndicator(hardwareMap);
         pinpoint = new Pinpoint(hardwareMap);
-        // pinpoint.setPose(PoseStorage.getX(), PoseStorage.getY(), PoseStorage.getHeading());
-        pinpoint.setPose(-64, 66, 0);
+        // pinpoint.setPose(-64, 66, 0);
 
         expansionHub = hardwareMap.get(LynxModule.class, Constants.expansionHub);
 
         this.gamepad1 = gamepad1;
+        this.allianceColor = allianceColor;
     }
 
-    public void update(double targetRPM) {
+    public void update() {
         updatePinpoint();
 
         updateDrive();
         updateIntake();
         updateTransfer();
         updateTurret();
-        updateShooter(targetRPM);
+        updateShooter();
         updateFlowerIntake();
         updateIndicator();
 
-        //PoseStorage.updatePose(pinpoint.getX(), pinpoint.getY(), pinpoint.getHeading());
+        PoseStorage.updatePose(pinpoint.getX(), pinpoint.getY(), pinpoint.getHeading());
     }
 
     private void updateDrive() {
@@ -105,23 +107,46 @@ public class Robot {
     }
 
     private void updateTurret() {
-        double angleError = pinpoint.getAngleError(pinpoint.getClosestBlueGoal());
+        double angleError;
+
+        if (allianceColor == Constants.AllianceColor.BLUE) {
+            angleError = pinpoint.getAngleError(pinpoint.getClosestBlueGoal());
+        } else if (allianceColor == Constants.AllianceColor.RED) {
+            angleError = pinpoint.getAngleError(pinpoint.getClosestRedGoal());
+        } else {
+            angleError = 0;
+        }
+
         turret.setTargetAngle(angleError);
         turret.update();
     }
 
-    private void updateShooter(double targetRPM) {
+    private void updateShooter() {
         if (gamepad1.yWasPressed()) {
             runShooter = !runShooter;
         }
 
+        double targetRPM;
+
+        if (allianceColor == Constants.AllianceColor.BLUE) {
+            targetRPM = shooterRegression(pinpoint.getDistanceTo(pinpoint.getClosestBlueGoal()));
+        } else if (allianceColor == Constants.AllianceColor.RED) {
+            targetRPM = shooterRegression(pinpoint.getDistanceTo(pinpoint.getClosestRedGoal()));
+        } else {
+            targetRPM = 0;
+        }
+
         if (runShooter) {
-            shooter.setTargetRPM(targetRPM); // 11.21947 * pinpoint.getDistanceTo(pinpoint.getClosestRedGoal()) + 3721.01098 + 100
+            shooter.setTargetRPM(targetRPM);
         } else {
             shooter.setTargetRPM(0.0);
         }
 
         shooter.update();
+    }
+
+    private double shooterRegression(double distance) {
+        return 11.21947 * distance + 3721.01098;
     }
 
     private void updateFlowerIntake() {
