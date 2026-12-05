@@ -19,7 +19,7 @@ import org.firstinspires.ftc.teamcode.robot.subsystems.intake.Intake;
 import org.firstinspires.ftc.teamcode.robot.subsystems.shooter.Shooter;
 import org.firstinspires.ftc.teamcode.robot.subsystems.transfer.Transfer;
 
-@Autonomous(name="TestSubsystemActions", group="AutoTest")
+@Autonomous(name="TestSubsystemActions", group="Test")
 public class TestSubsystemActions extends LinearOpMode {
     LynxModule expansionHub;
 
@@ -28,7 +28,7 @@ public class TestSubsystemActions extends LinearOpMode {
         Intake intake = new Intake(hardwareMap);
         Shooter shooter = new Shooter(hardwareMap);
         Transfer transfer = new Transfer(hardwareMap);
-        MecanumDrive drive = new MecanumDrive(hardwareMap, AutoPaths.START_POSE);
+        MecanumDrive drive = new MecanumDrive(hardwareMap, AutoPaths.SOLO_START_POSE);
         FlowerIntake flowerIntake = new FlowerIntake(hardwareMap, () ->
                 expansionHub.getCurrent(CurrentUnit.AMPS)
                         - drive.getCurrent()

@@ -19,13 +19,13 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import org.firstinspires.ftc.teamcode.auto.AutoPaths;
 import org.firstinspires.ftc.teamcode.auto.roadrunner.MecanumDrive;
 
-@Autonomous(name="TestPath", group="AutoTest")
+@Autonomous(name="TestPath", group="Test")
 public class TestPath extends LinearOpMode {
     MecanumDrive drive;
 
     @Override
     public void runOpMode() throws InterruptedException {
-        drive = new MecanumDrive(hardwareMap, AutoPaths.START_POSE);
+        drive = new MecanumDrive(hardwareMap, AutoPaths.SOLO_START_POSE);
 
         // turret.goToAngle(170);
 
@@ -35,7 +35,7 @@ public class TestPath extends LinearOpMode {
 
         Actions.runBlocking(
                 new SequentialAction(
-//                        AutoPaths.driveToRedFlowerIntake(drive)
+                        AutoPaths.driveToRedFlowerIntake(drive, AutoPaths.Alliance.RED)
                 )
         );
     }

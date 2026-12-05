@@ -20,6 +20,7 @@ import org.firstinspires.ftc.teamcode.auto.roadrunner.MecanumDrive;
 import org.firstinspires.ftc.teamcode.robot.Constants;
 import org.firstinspires.ftc.teamcode.robot.subsystems.flowerintake.FlowerIntake;
 import org.firstinspires.ftc.teamcode.robot.subsystems.intake.Intake;
+import org.firstinspires.ftc.teamcode.robot.subsystems.pinpoint.PoseStorage;
 import org.firstinspires.ftc.teamcode.robot.subsystems.shooter.Shooter;
 import org.firstinspires.ftc.teamcode.robot.subsystems.transfer.Transfer;
 import org.firstinspires.ftc.teamcode.robot.subsystems.turret.Turret;
@@ -36,12 +37,16 @@ public class BlueSoloAuto extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-        drive = new MecanumDrive(hardwareMap, AutoPaths.getPose(AutoPaths.START_POSE, AutoPaths.Alliance.BLUE));
+        expansionHub = hardwareMap.get(LynxModule.class, Constants.expansionHub);
+
+        drive = new MecanumDrive(hardwareMap, AutoPaths.getPose(AutoPaths.SOLO_START_POSE, AutoPaths.Alliance.BLUE));
         intake = new Intake(hardwareMap);
         shooter = new Shooter(hardwareMap);
         transfer = new Transfer(hardwareMap);
         turret = new Turret(hardwareMap);
-        FlowerIntake flowerIntake = new FlowerIntake(hardwareMap, () ->
+        turret.resetTurretEncoder();
+        turret.setTurretBehavior();
+        flowerIntake = new FlowerIntake(hardwareMap, () ->
                 expansionHub.getCurrent(CurrentUnit.AMPS)
                         - drive.getCurrent()
                         - intake.getCurrent()
@@ -49,7 +54,7 @@ public class BlueSoloAuto extends LinearOpMode {
                         - shooter.getCurrent()
         );
 
-        expansionHub = hardwareMap.get(LynxModule.class, Constants.expansionHub);
+        PoseStorage.updateFromRoadRunner(AutoPaths.getPose(AutoPaths.SOLO_START_POSE, AutoPaths.Alliance.BLUE));
 
         waitForStart();
 
@@ -57,12 +62,13 @@ public class BlueSoloAuto extends LinearOpMode {
 
         Actions.runBlocking(
                 new ParallelAction(
+                        PoseStorage.continuousUpdateFromRR(() -> drive.localizer.getPose()),
                         turret.updateAction(),
                         shooter.updateAction(),
                         new SequentialAction(
-                                turret.setTargetAngleAction(85),
+                                turret.setTargetAngleAction(-5),
                                 shooter.setTargetRPMAction(4300),
-                                shooter.waitUntilAtSpeedAction(),
+                                shooter.waitUntilAtSpeedAction(5),
                                 new ParallelAction(
                                         intake.runForSeconds(2, 1),
                                         transfer.runForSeconds(2, 0.5)
@@ -76,9 +82,9 @@ public class BlueSoloAuto extends LinearOpMode {
                                 ),
                                 new ParallelAction(
                                         AutoPaths.driveToOppositeGoal(drive, AutoPaths.Alliance.BLUE),
-                                        turret.setTargetAngleAction(90)
+                                        turret.setTargetAngleAction(0)
                                 ),
-                                shooter.waitUntilAtSpeedAction(),
+                                shooter.waitUntilAtSpeedAction(5),
                                 flowerIntake.retractUp(),
                                 new ParallelAction(
                                         intake.runForSeconds(2, 1),

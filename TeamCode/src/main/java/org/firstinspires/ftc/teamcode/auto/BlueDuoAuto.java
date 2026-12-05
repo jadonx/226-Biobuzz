@@ -1,15 +1,7 @@
 package org.firstinspires.ftc.teamcode.auto;
 
-import android.security.keystore.SecureKeyImportUnavailableException;
-
 import com.acmerobotics.roadrunner.ParallelAction;
-import com.acmerobotics.roadrunner.Pose2d;
-import com.acmerobotics.roadrunner.RaceAction;
 import com.acmerobotics.roadrunner.SequentialAction;
-import com.acmerobotics.roadrunner.TrajectoryActionBuilder;
-import com.acmerobotics.roadrunner.TranslationalVelConstraint;
-import com.acmerobotics.roadrunner.Vector2d;
-import com.acmerobotics.roadrunner.VelConstraint;
 import com.acmerobotics.roadrunner.ftc.Actions;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
@@ -60,9 +52,9 @@ public class BlueDuoAuto extends LinearOpMode {
                         turret.updateAction(),
                         shooter.updateAction(),
                         new SequentialAction(
-                                turret.setTargetAngleAction(-95),
+                                turret.setTargetAngleAction(-5),
                                 shooter.setTargetRPMAction(4300),
-                                shooter.waitUntilAtSpeedAction(),
+                                shooter.waitUntilAtSpeedAction(5),
                                 new ParallelAction(
                                         intake.runForSeconds(2, 1),
                                         transfer.runForSeconds(2, 0.5)
@@ -76,9 +68,9 @@ public class BlueDuoAuto extends LinearOpMode {
                                 ),
                                 new ParallelAction(
                                         AutoPaths.driveToRedStartDuo(drive, AutoPaths.Alliance.BLUE),
-                                        turret.setTargetAngleAction(-95)
+                                        turret.setTargetAngleAction(-5)
                                 ),
-                                shooter.waitUntilAtSpeedAction(),
+                                shooter.waitUntilAtSpeedAction(5),
                                 flowerIntake.retractUp(),
                                 new ParallelAction(
                                         intake.runForSeconds(2, 1),
