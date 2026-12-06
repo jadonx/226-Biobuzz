@@ -27,13 +27,14 @@ public class RedTeleOp extends OpMode {
     public void init() {
         robot = new Robot(hardwareMap, gamepad1, Constants.AllianceColor.RED);
 
-        dashboard = FtcDashboard.getInstance();
+        // dashboard = FtcDashboard.getInstance();
     }
 
     @Override
     public void loop() {
         robot.update();
 
+        /*
         packet = new TelemetryPacket(false);
 
         packet.put("Target RPM", robot.getTargetRPM());
@@ -60,5 +61,6 @@ public class RedTeleOp extends OpMode {
         telemetry.addData("storage heading ", PoseStorage.getHeading());
 
         telemetry.update();
+        */
     }
 }

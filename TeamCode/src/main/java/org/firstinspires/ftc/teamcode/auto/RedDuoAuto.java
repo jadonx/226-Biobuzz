@@ -1,15 +1,7 @@
 package org.firstinspires.ftc.teamcode.auto;
 
-import android.security.keystore.SecureKeyImportUnavailableException;
-
 import com.acmerobotics.roadrunner.ParallelAction;
-import com.acmerobotics.roadrunner.Pose2d;
-import com.acmerobotics.roadrunner.RaceAction;
 import com.acmerobotics.roadrunner.SequentialAction;
-import com.acmerobotics.roadrunner.TrajectoryActionBuilder;
-import com.acmerobotics.roadrunner.TranslationalVelConstraint;
-import com.acmerobotics.roadrunner.Vector2d;
-import com.acmerobotics.roadrunner.VelConstraint;
 import com.acmerobotics.roadrunner.ftc.Actions;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
@@ -20,6 +12,7 @@ import org.firstinspires.ftc.teamcode.auto.roadrunner.MecanumDrive;
 import org.firstinspires.ftc.teamcode.robot.Constants;
 import org.firstinspires.ftc.teamcode.robot.subsystems.flowerintake.FlowerIntake;
 import org.firstinspires.ftc.teamcode.robot.subsystems.intake.Intake;
+import org.firstinspires.ftc.teamcode.robot.subsystems.pinpoint.PoseStorage;
 import org.firstinspires.ftc.teamcode.robot.subsystems.shooter.Shooter;
 import org.firstinspires.ftc.teamcode.robot.subsystems.transfer.Transfer;
 import org.firstinspires.ftc.teamcode.robot.subsystems.turret.Turret;
@@ -36,12 +29,16 @@ public class RedDuoAuto extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
+        expansionHub = hardwareMap.get(LynxModule.class, Constants.expansionHub);
+
         drive = new MecanumDrive(hardwareMap, AutoPaths.getPose(AutoPaths.DUO_START_POSE, AutoPaths.Alliance.RED));
         intake = new Intake(hardwareMap);
         shooter = new Shooter(hardwareMap);
         transfer = new Transfer(hardwareMap);
         turret = new Turret(hardwareMap);
-        FlowerIntake flowerIntake = new FlowerIntake(hardwareMap, () ->
+        turret.resetTurretEncoder();
+        turret.setTurretBehavior();
+        flowerIntake = new FlowerIntake(hardwareMap, () ->
                 expansionHub.getCurrent(CurrentUnit.AMPS)
                         - drive.getCurrent()
                         - intake.getCurrent()
@@ -49,7 +46,7 @@ public class RedDuoAuto extends LinearOpMode {
                         - shooter.getCurrent()
         );
 
-        expansionHub = hardwareMap.get(LynxModule.class, Constants.expansionHub);
+        PoseStorage.updateFromRoadRunner(AutoPaths.getPose(AutoPaths.DUO_START_POSE, AutoPaths.Alliance.RED));
 
         waitForStart();
 
@@ -57,6 +54,7 @@ public class RedDuoAuto extends LinearOpMode {
 
         Actions.runBlocking(
                 new ParallelAction(
+                        PoseStorage.continuousUpdateFromRR(() -> drive.localizer.getPose()),
                         turret.updateAction(),
                         shooter.updateAction(),
                         new SequentialAction(
@@ -72,6 +70,12 @@ public class RedDuoAuto extends LinearOpMode {
                                 new ParallelAction(
                                         AutoPaths.driveToRedFlowerIntakeDuo(drive, AutoPaths.Alliance.RED),
                                         flowerIntake.deployDown(),
+                                        new SequentialAction(
+                                                new ParallelAction(
+                                                        intake.runForSeconds(1, -1),
+                                                        transfer.runForSeconds(1, -1)
+                                                )
+                                        ),
                                         intake.startIntake(1)
                                 ),
                                 new ParallelAction(
