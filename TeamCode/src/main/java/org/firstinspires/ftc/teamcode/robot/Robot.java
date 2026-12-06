@@ -207,8 +207,12 @@ public class Robot {
         return drivetrain.getBackRight();
     }
 
+//    public double getHeadingDegrees() {
+//        return drivetrain.getHeadingDegrees();
+//    }
+
     public double getHeadingDegrees() {
-        return drivetrain.getHeadingDegrees();
+        return pinpoint.getHeading();
     }
 
     public double getShooterCurrentRPM() {

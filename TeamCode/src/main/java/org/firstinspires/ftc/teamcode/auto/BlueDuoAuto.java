@@ -64,6 +64,12 @@ public class BlueDuoAuto extends LinearOpMode {
                                 new ParallelAction(
                                         AutoPaths.driveToRedFlowerIntakeDuo(drive, AutoPaths.Alliance.BLUE),
                                         flowerIntake.deployDown(),
+                                        new SequentialAction(
+                                                new ParallelAction(
+                                                        intake.runForSeconds(1, -1),
+                                                        transfer.runForSeconds(1, -1)
+                                                )
+                                        ),
                                         intake.startIntake(1)
                                 ),
                                 new ParallelAction(

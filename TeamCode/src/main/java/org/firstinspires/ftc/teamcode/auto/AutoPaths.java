@@ -1,11 +1,15 @@
 package org.firstinspires.ftc.teamcode.auto;
 
 import com.acmerobotics.roadrunner.Action;
+import com.acmerobotics.roadrunner.AngularVelConstraint;
+import com.acmerobotics.roadrunner.MinVelConstraint;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.TranslationalVelConstraint;
 import com.acmerobotics.roadrunner.VelConstraint;
 
 import org.firstinspires.ftc.teamcode.auto.roadrunner.MecanumDrive;
+
+import java.util.Arrays;
 
 public class AutoPaths {
     public enum Alliance {
@@ -13,8 +17,20 @@ public class AutoPaths {
     }
 
     // Velocity constraints
-    public static final VelConstraint FLOWER_INTAKE = new TranslationalVelConstraint(25);
-    public static final VelConstraint NORMAL = new TranslationalVelConstraint(30);
+    public static final VelConstraint FLOWER_INTAKE = new MinVelConstraint(Arrays.asList(
+            new TranslationalVelConstraint(25), // Keep normal linear speed (in/s)
+            new AngularVelConstraint(Math.toRadians(120)) // Cap rotation at 60 deg/s (rad/s)
+    ));
+
+    public static final VelConstraint NORMAL = new MinVelConstraint(Arrays.asList(
+            new TranslationalVelConstraint(30), // Keep normal linear speed (in/s)
+            new AngularVelConstraint(Math.toRadians(90)) // Cap rotation at 90 deg/s (rad/s)
+    ));
+
+    public static final VelConstraint SLOWER_FLOWER_INTAKE = new MinVelConstraint(Arrays.asList(
+            new TranslationalVelConstraint(25), // Keep normal linear speed (in/s)
+            new AngularVelConstraint(Math.toRadians(90)) // Cap rotation at 60 deg/s (rad/s)
+    ));
 
     // SOLO AUTO
     public static final Pose2d SOLO_START_POSE = new Pose2d(64, -18, Math.toRadians(180));
@@ -26,11 +42,11 @@ public class AutoPaths {
     public static final Pose2d SOLO_PARK_POSE = new Pose2d(-51, -55, Math.toRadians(90));
 
     // DUO AUTO
-    public static final Pose2d DUO_START_POSE = new Pose2d(-69, -1, Math.toRadians(0)); // -65 -12
-    public static final Pose2d DUO_PRE_INTAKE = new Pose2d(-46, -28, Math.toRadians(180)); // -41 -24
-    public static final Pose2d DUO_INTAKE_POSE = new Pose2d(-62, -28, Math.toRadians(180));
-    public static final Pose2d DUO_DRIVE_TO_START_POSE = new Pose2d(-45, -1, Math.toRadians(0));
-    public static final Pose2d DUO_PARK_POSE = new Pose2d(-34, -64, Math.toRadians(90));
+    public static final Pose2d DUO_START_POSE = new Pose2d(-65, -5, Math.toRadians(0));
+    public static final Pose2d DUO_PRE_INTAKE = new Pose2d(-42, -34, Math.toRadians(180));
+    public static final Pose2d DUO_INTAKE_POSE = new Pose2d(-58, -34, Math.toRadians(180));
+    public static final Pose2d DUO_POST_INTAKE = new Pose2d(-42, -34, Math.toRadians(0));
+    public static final Pose2d DUO_PARK_POSE = new Pose2d(-30, -65, Math.toRadians(90));
 
     public static Pose2d getPose(Pose2d redPose, Alliance alliance) {
         if (alliance == Alliance.RED) {
@@ -103,7 +119,7 @@ public class AutoPaths {
 
     public static Action driveToRedStartDuo(MecanumDrive drive, Alliance alliance) {
         Pose2d intake = getPose(DUO_INTAKE_POSE, alliance);
-        Pose2d driveToStart = getPose(DUO_DRIVE_TO_START_POSE, alliance);
+        Pose2d driveToStart = getPose(DUO_POST_INTAKE, alliance);
         Pose2d start = getPose(DUO_START_POSE, alliance);
 
         return drive.actionBuilder(intake)
