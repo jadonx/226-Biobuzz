@@ -48,6 +48,9 @@ public class AutoPaths {
     public static final Pose2d DUO_POST_INTAKE = new Pose2d(-42, -32, Math.toRadians(0));
     public static final Pose2d DUO_PARK_POSE = new Pose2d(-30, -65, Math.toRadians(90));
 
+    // DUO AUTO COMP
+    public static final Pose2d DUO_START_POSE_COMP = new Pose2d(-64, -5, Math.toRadians(0));
+
     public static Pose2d getPose(Pose2d redPose, Alliance alliance) {
         if (alliance == Alliance.RED) {
             return redPose;
@@ -135,6 +138,17 @@ public class AutoPaths {
         return drive.actionBuilder(shoot)
                 .setTangent(getAngle(Math.toRadians(0), alliance))
                 .splineToSplineHeading(new Pose2d(park.position, park.heading), getAngle(Math.toRadians(-90), alliance), NORMAL)
+                .build();
+    }
+
+    // DUO AUTO COMP ACTIONS
+    public static Action driveToParkCompDuo(MecanumDrive drive, Alliance alliance) {
+        Pose2d duoStartPosition = getPose(DUO_START_POSE_COMP, alliance);
+        Pose2d parkPosition = getPose(SOLO_PARK_POSE, alliance);
+
+        return drive.actionBuilder(duoStartPosition)
+                .setTangent(getAngle(Math.toRadians(0), alliance))
+                .splineToSplineHeading(new Pose2d(parkPosition.position, parkPosition.heading), getAngle(Math.toRadians(-90), alliance), NORMAL)
                 .build();
     }
 }
