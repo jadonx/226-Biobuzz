@@ -43,9 +43,9 @@ public class AutoPaths {
 
     // DUO AUTO
     public static final Pose2d DUO_START_POSE = new Pose2d(-65, -5, Math.toRadians(0));
-    public static final Pose2d DUO_PRE_INTAKE = new Pose2d(-42, -34, Math.toRadians(180));
-    public static final Pose2d DUO_INTAKE_POSE = new Pose2d(-58, -34, Math.toRadians(180));
-    public static final Pose2d DUO_POST_INTAKE = new Pose2d(-42, -34, Math.toRadians(0));
+    public static final Pose2d DUO_PRE_INTAKE = new Pose2d(-42, -32, Math.toRadians(180));
+    public static final Pose2d DUO_INTAKE_POSE = new Pose2d(-58, -32, Math.toRadians(180));
+    public static final Pose2d DUO_POST_INTAKE = new Pose2d(-42, -32, Math.toRadians(0));
     public static final Pose2d DUO_PARK_POSE = new Pose2d(-30, -65, Math.toRadians(90));
 
     public static Pose2d getPose(Pose2d redPose, Alliance alliance) {
