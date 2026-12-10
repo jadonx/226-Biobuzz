@@ -115,6 +115,7 @@ public class Robot {
         }
 
         double angleError;
+
         if (allianceColor == Constants.AllianceColor.BLUE) {
             angleError = pinpoint.getAngleError(pinpoint.getClosestBlueGoal());
         } else if (allianceColor == Constants.AllianceColor.RED) {
