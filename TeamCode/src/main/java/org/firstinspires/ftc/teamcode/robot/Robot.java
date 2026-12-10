@@ -34,6 +34,7 @@ public class Robot {
 
     private boolean runTransfer = false;
     private boolean runShooter = false;
+    private boolean fixedTurret = false;
 
     private boolean flowerIntakeIsUp = true;
     private boolean flowerIntakeMoving = false;
@@ -109,6 +110,10 @@ public class Robot {
     }
 
     private void updateTurret() {
+        if (gamepad1.dpadDownWasPressed()) {
+            fixedTurret = !fixedTurret;
+        }
+
         double angleError;
 
         if (allianceColor == Constants.AllianceColor.BLUE) {
@@ -119,7 +124,12 @@ public class Robot {
             angleError = 0;
         }
 
-        turret.setTargetAngle(angleError);
+        if (fixedTurret) {
+            turret.setTargetAngle(0);
+        } else {
+            turret.setTargetAngle(angleError);
+        }
+
         turret.update();
     }
 
@@ -139,7 +149,11 @@ public class Robot {
         }
 
         if (runShooter) {
-            targetRPM = Math.max(targetRPM, 4000);
+            if (fixedTurret) {
+                targetRPM = 4300;
+            } else {
+                targetRPM = Math.max(targetRPM, 4000);
+            }
             shooter.setTargetRPM(targetRPM);
         } else {
             shooter.setTargetRPM(0.0);

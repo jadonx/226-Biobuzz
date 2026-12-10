@@ -46,6 +46,7 @@ public class AutoPaths {
     public static final Pose2d DUO_PRE_INTAKE = new Pose2d(-42, -32, Math.toRadians(180));
     public static final Pose2d DUO_INTAKE_POSE = new Pose2d(-58, -32, Math.toRadians(180));
     public static final Pose2d DUO_POST_INTAKE = new Pose2d(-42, -32, Math.toRadians(0));
+    public static final Pose2d DUO_SHOOT_2_POSE = new Pose2d(-65, -5, Math.toRadians(0));
     public static final Pose2d DUO_PARK_POSE = new Pose2d(-30, -65, Math.toRadians(90));
 
     // DUO AUTO COMP
@@ -112,7 +113,7 @@ public class AutoPaths {
         Pose2d intake = getPose(DUO_INTAKE_POSE, alliance);
 
         return drive.actionBuilder(start)
-                .strafeToLinearHeading(preIntake.position, preIntake.heading, NORMAL)
+                .strafeToLinearHeading(preIntake.position, preIntake.heading)
                 .strafeTo(intake.position, FLOWER_INTAKE)
                 .waitSeconds(1)
 //                .strafeTo(INTAKE_POSE_RETRACT.position, SLOW)
@@ -123,11 +124,11 @@ public class AutoPaths {
     public static Action driveToRedStartDuo(MecanumDrive drive, Alliance alliance) {
         Pose2d intake = getPose(DUO_INTAKE_POSE, alliance);
         Pose2d driveToStart = getPose(DUO_POST_INTAKE, alliance);
-        Pose2d start = getPose(DUO_START_POSE, alliance);
+        Pose2d shoot2Position = getPose(DUO_SHOOT_2_POSE, alliance);
 
         return drive.actionBuilder(intake)
-                .strafeToSplineHeading(driveToStart.position, driveToStart.heading, NORMAL)
-                .splineToConstantHeading(start.position, getAngle(Math.toRadians(135), alliance))
+                .strafeToSplineHeading(driveToStart.position, driveToStart.heading)
+                .splineToConstantHeading(shoot2Position.position, getAngle(Math.toRadians(135), alliance))
                 .build();
     }
 
@@ -137,7 +138,7 @@ public class AutoPaths {
 
         return drive.actionBuilder(shoot)
                 .setTangent(getAngle(Math.toRadians(0), alliance))
-                .splineToSplineHeading(new Pose2d(park.position, park.heading), getAngle(Math.toRadians(-90), alliance), NORMAL)
+                .splineToSplineHeading(new Pose2d(park.position, park.heading), getAngle(Math.toRadians(-90), alliance))
                 .build();
     }
 
@@ -148,7 +149,7 @@ public class AutoPaths {
 
         return drive.actionBuilder(duoStartPosition)
                 .setTangent(getAngle(Math.toRadians(0), alliance))
-                .splineToSplineHeading(new Pose2d(parkPosition.position, parkPosition.heading), getAngle(Math.toRadians(-90), alliance), NORMAL)
+                .splineToSplineHeading(new Pose2d(parkPosition.position, parkPosition.heading), getAngle(Math.toRadians(-90), alliance))
                 .build();
     }
 }
