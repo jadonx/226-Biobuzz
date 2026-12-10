@@ -149,7 +149,11 @@ public class Robot {
         }
 
         if (runShooter) {
-            targetRPM = Math.max(targetRPM, 4000);
+            if (fixedTurret) {
+                targetRPM = 4300;
+            } else {
+                targetRPM = Math.max(targetRPM, 4000);
+            }
             shooter.setTargetRPM(targetRPM);
         } else {
             shooter.setTargetRPM(0.0);
