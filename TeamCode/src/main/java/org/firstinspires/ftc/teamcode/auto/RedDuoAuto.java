@@ -72,8 +72,8 @@ public class RedDuoAuto extends LinearOpMode {
                                         flowerIntake.deployDown(),
                                         new SequentialAction(
                                                 new ParallelAction(
-                                                        intake.runForSeconds(0.5, -1),
-                                                        transfer.runForSeconds(0.5, -1)
+                                                        intake.runForSeconds(1, -1),
+                                                        transfer.runForSeconds(1, -1)
                                                 ),
                                                 intake.startIntake(1)
                                         )

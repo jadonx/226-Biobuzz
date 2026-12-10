@@ -27,23 +27,24 @@ public class BlueTeleOp extends OpMode {
     public void init() {
         robot = new Robot(hardwareMap, gamepad1, Constants.AllianceColor.BLUE);
 
-        dashboard = FtcDashboard.getInstance();
+        // dashboard = FtcDashboard.getInstance();
     }
 
     @Override
     public void loop() {
         robot.update();
 
+        /*
         packet = new TelemetryPacket(false);
 
         packet.put("Target RPM", robot.getTargetRPM());
         packet.put("Current RPM", robot.getCurrentRPM());
         packet.put("Distance", robot.getDistance());
-//        packet.put("X", robot.getX());
-//        packet.put("Y", robot.getY());
-//        packet.put("Error", robot.getTurretAngleError());
-//        packet.put("Target Angle", robot.getTargetAngle());
-//        packet.put("Current Angle", robot.getCurrentAngle());
+        packet.put("X", robot.getX());
+        packet.put("Y", robot.getY());
+        packet.put("Error", robot.getTurretAngleError());
+        packet.put("Target Angle", robot.getTargetAngle());
+        packet.put("Current Angle", robot.getCurrentAngle());
 
 
         packet.fieldOverlay().drawImage("/images/biobuzz-field-image.png", 72, 72, 144, 144, Math.PI, 72, 72, true);
@@ -61,5 +62,6 @@ public class BlueTeleOp extends OpMode {
         telemetry.addData("storage heading ", PoseStorage.getHeading());
 
         telemetry.update();
+         */
     }
 }

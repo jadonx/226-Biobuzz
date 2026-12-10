@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+import org.firstinspires.ftc.teamcode.auto.BlueSoloAuto;
 import org.firstinspires.ftc.teamcode.robot.subsystems.RGBIndicator.RGBIndicator;
 import org.firstinspires.ftc.teamcode.robot.subsystems.drivetrain.Drivetrain;
 import org.firstinspires.ftc.teamcode.robot.subsystems.flowerintake.FlowerIntake;
@@ -138,6 +139,7 @@ public class Robot {
         }
 
         if (runShooter) {
+            targetRPM = Math.max(targetRPM, 4000);
             shooter.setTargetRPM(targetRPM);
         } else {
             shooter.setTargetRPM(0.0);
@@ -185,7 +187,11 @@ public class Robot {
 
     private void updatePinpoint() {
         if (gamepad1.dpadUpWasPressed()) {
-            pinpoint.setPose(-64 , 66, 0);
+            if (allianceColor == Constants.AllianceColor.RED) {
+                pinpoint.setPose(65, -65, -180);
+            } else if (allianceColor == Constants.AllianceColor.BLUE) {
+                pinpoint.setPose(-65, 65, 0);
+            }
         }
 
         pinpoint.update();

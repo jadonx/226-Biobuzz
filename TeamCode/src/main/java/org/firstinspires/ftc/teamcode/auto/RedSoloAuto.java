@@ -78,7 +78,13 @@ public class RedSoloAuto extends LinearOpMode {
                                 new ParallelAction(
                                         AutoPaths.driveToRedFlowerIntake(drive, AutoPaths.Alliance.RED),
                                         flowerIntake.deployDown(),
-                                        intake.startIntake(1)
+                                        new SequentialAction(
+                                                new ParallelAction(
+                                                        intake.runForSeconds(1, -1),
+                                                        transfer.runForSeconds(1, -1)
+                                                ),
+                                                intake.startIntake(1)
+                                        )
                                 ),
                                 new ParallelAction(
                                         AutoPaths.driveToOppositeGoal(drive, AutoPaths.Alliance.RED),
