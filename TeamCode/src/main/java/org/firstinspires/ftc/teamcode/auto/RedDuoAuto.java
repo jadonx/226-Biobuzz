@@ -60,6 +60,7 @@ public class RedDuoAuto extends LinearOpMode {
                         new SequentialAction(
                                 turret.setTargetAngleAction(-5),
                                 shooter.setTargetRPMAction(4300),
+                                intake.runForSeconds(6, 0),
                                 shooter.waitUntilAtSpeedAction(5),
                                 new ParallelAction(
                                         intake.runForSeconds(2, 1),
