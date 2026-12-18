@@ -97,9 +97,15 @@ public class Pinpoint implements Subsystem {
     }
 
     public double getAngleToRadians(Pose2D target) {
+//        double dx = target.getX(DistanceUnit.INCH) - getX();
+//        double dy = target.getY(DistanceUnit.INCH) - getY();
+//        return Math.atan2(dy, dx);
+
         double dx = target.getX(DistanceUnit.INCH) - getX();
         double dy = target.getY(DistanceUnit.INCH) - getY();
-        return Math.atan2(dy, dx);
+        double ux = dx / Math.sqrt(dx * dx + dy * dy);
+        double uy = dy / Math.sqrt(dx * dx + dy * dy);
+        return Math.atan2(uy * 100  - 1.1 * getVelocityY(), ux * 100 - 1.1 * getVelocityX());
     }
 
     public double getAngleToDegrees(Pose2D target) {
@@ -111,5 +117,13 @@ public class Pinpoint implements Subsystem {
         while (error > 180) error -= 360;
         while (error <= -180) error += 360;
         return error;
+    }
+
+    public double getVelocityX() {
+        return pinpoint.getVelX(DistanceUnit.INCH);
+    }
+
+    public double getVelocityY() {
+        return pinpoint.getVelY(DistanceUnit.INCH);
     }
 }

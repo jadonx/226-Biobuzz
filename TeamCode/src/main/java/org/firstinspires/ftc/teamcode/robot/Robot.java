@@ -290,4 +290,12 @@ public class Robot {
     public double getTurretTargetAngle() {
         return turret.getTargetAngle();
     }
+
+    public double getVelocityX() {
+        return pinpoint.getVelocityX();
+    }
+
+    public double getVelocityY() {
+        return pinpoint.getVelocityY();
+    }
 }
