@@ -11,7 +11,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 public class TurretTest extends OpMode {
 
     public static double targetAngle = 0.0;
-    public static double kP = 0.002;
+    public static double kP = 0.008;
 
     private Turret turret;
     private FtcDashboard dashboard;

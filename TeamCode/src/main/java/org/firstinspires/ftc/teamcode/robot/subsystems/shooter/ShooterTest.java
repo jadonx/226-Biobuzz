@@ -49,7 +49,7 @@ public class ShooterTest extends OpMode {
         intake.setPower(intakeMotorPower);
         transfer.setPower(transferMotorPower);
 
-        packet.put("Current RPM",-shooter.getCurrentRPM());
+        packet.put("Current RPM", shooter.getCurrentRPM());
         packet.put("Target RPM", shooter.getTargetRPM());
 
         dashboard.sendTelemetryPacket(packet);

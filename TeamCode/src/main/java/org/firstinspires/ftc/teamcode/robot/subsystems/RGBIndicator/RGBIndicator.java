@@ -18,7 +18,7 @@ public class RGBIndicator implements Subsystem {
 
 
     public void update(double shooterRPM, double targetRPM){
-        if(Math.abs(targetRPM - shooterRPM) < 175){
+        if(Math.abs(targetRPM - shooterRPM) < 100){
             indicator.setPosition(0.5);
         } else{
             indicator.setPosition(0.279);

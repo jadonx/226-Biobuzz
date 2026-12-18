@@ -39,7 +39,8 @@ public class LocalizationTest extends LinearOpMode {
                 telemetry.addData("heading (deg)", Math.toDegrees(pose.heading.toDouble()));
                 telemetry.update();
 
-                TelemetryPacket packet = new TelemetryPacket();
+                TelemetryPacket packet = new TelemetryPacket(false);
+                packet.fieldOverlay().drawImage("/images/biobuzz-field-image.png", 72, 72, 144, 144, Math.PI, 72, 72, true);
                 packet.fieldOverlay().setStroke("#3F51B5");
                 Drawing.drawRobot(packet.fieldOverlay(), pose);
                 FtcDashboard.getInstance().sendTelemetryPacket(packet);

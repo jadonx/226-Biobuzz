@@ -40,6 +40,7 @@ import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 import org.firstinspires.ftc.teamcode.auto.roadrunner.messages.DriveCommandMessage;
 import org.firstinspires.ftc.teamcode.auto.roadrunner.messages.MecanumCommandMessage;
@@ -65,13 +66,13 @@ public final class MecanumDrive {
 
         // drive model parameters
         public double inPerTick = 0.00197807632078;
-        public double lateralInPerTick = 0.0014203235852537385;
-        public double trackWidthTicks = 4322.509920295395;
+        public double lateralInPerTick = 0.0013792547805953055;
+        public double trackWidthTicks = 4280.344845084834;
 
         // feedforward parameters (in tick units)
-        public double kS = 1.707310833882461;
-        public double kV = 0.00021274863640617701;
-        public double kA = 0.00005;
+        public double kS = 1.8452212527179332;
+        public double kV = 0.000209114115919911;
+        public double kA = 0.000001;
 
         // path profile parameters (in inches)
         public double maxWheelVel = 50;
@@ -499,5 +500,9 @@ public final class MecanumDrive {
                 defaultTurnConstraints,
                 defaultVelConstraint, defaultAccelConstraint
         );
+    }
+
+    public double getCurrent() {
+        return leftFront.getCurrent(CurrentUnit.AMPS) + rightFront.getCurrent(CurrentUnit.AMPS) + leftBack.getCurrent(CurrentUnit.AMPS) + rightBack.getCurrent(CurrentUnit.AMPS);
     }
 }
