@@ -160,10 +160,7 @@ public class Shooter implements Subsystem {
     }
 
     public double getCurrentRPM() {
-        return Math.abs(
-                shooter.getVelocity()
-                        / Constants.ticksPerRev * 60
-        );
+        return Math.abs(shooter.getVelocity() / Constants.ticksPerRev * 60);
     }
 
     public void setTargetRPM(double targetRPM) {

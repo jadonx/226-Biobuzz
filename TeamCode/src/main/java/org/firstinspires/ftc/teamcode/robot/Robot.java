@@ -6,10 +6,9 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
-import org.firstinspires.ftc.teamcode.auto.BlueSoloAuto;
 import org.firstinspires.ftc.teamcode.robot.subsystems.RGBIndicator.RGBIndicator;
 import org.firstinspires.ftc.teamcode.robot.subsystems.drivetrain.Drivetrain;
-import org.firstinspires.ftc.teamcode.robot.subsystems.flowerintake.FlowerIntake;
+import org.firstinspires.ftc.teamcode.archived.FlowerIntake;
 import org.firstinspires.ftc.teamcode.robot.subsystems.intake.Intake;
 import org.firstinspires.ftc.teamcode.robot.subsystems.pinpoint.Pinpoint;
 import org.firstinspires.ftc.teamcode.robot.subsystems.shooter.Shooter;
