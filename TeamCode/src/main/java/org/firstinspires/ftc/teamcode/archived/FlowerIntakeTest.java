@@ -17,8 +17,8 @@ import org.firstinspires.ftc.teamcode.robot.Constants;
 import java.util.ArrayList;
 import java.util.List;
 
-@Config
-@TeleOp(name="FlowerIntakeTest", group="Test")
+//@Config
+//@TeleOp(name="FlowerIntakeTest", group="Test")
 public class FlowerIntakeTest extends OpMode {
     CRServo flowerIntake;
     LynxModule expansionHub;
