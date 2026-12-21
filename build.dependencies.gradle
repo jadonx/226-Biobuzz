@@ -1,9 +1,12 @@
 repositories {
     mavenCentral()
     google() // Needed for androidx
-
     maven { url = 'https://maven.brott.dev/' }
     maven { url 'https://repo.dairy.foundation/releases/'}
+}
+
+configurations.configureEach {
+    exclude group: 'com.acmerobotics.dashboard'
 }
 
 dependencies {
@@ -17,12 +20,13 @@ dependencies {
     implementation 'org.firstinspires.ftc:Vision:11.2.1'
     implementation 'androidx.appcompat:appcompat:1.2.0'
 
-    implementation 'com.acmerobotics.dashboard:dashboard:0.6.0'
+    // implementation 'com.acmerobotics.dashboard:dashboard:0.6.0'
+    implementation 'com.acmerobotics.slothboard:dashboard:0.3.2+0.6.0'
     implementation "com.acmerobotics.roadrunner:ftc:0.1.25"
     implementation "com.acmerobotics.roadrunner:core:1.0.1"
     implementation "com.acmerobotics.roadrunner:actions:1.0.1"
 
     implementation 'com.pedropathing:revhub:3.0.2'
-    implementation 'com.pedropathing:tuning:1.0.0'
+    implementation 'com.pedropathing:tuning:1.0.3'
 }
 
