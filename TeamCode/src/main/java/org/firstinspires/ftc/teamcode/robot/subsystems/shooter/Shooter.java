@@ -27,7 +27,7 @@ public class Shooter implements Subsystem {
 
     // Feedforward + P
     public static double kS = 0.13;
-    public static double kV = 0.00036;
+    public static double kV = 0.000383;
     public static double kP = 0;
 
     // Battery compensation
@@ -36,15 +36,12 @@ public class Shooter implements Subsystem {
     private double targetVelocity;
 
     public Shooter(HardwareMap hardwareMap) {
-        shooter = hardwareMap.get(
-                DcMotorEx.class,
-                Constants.shooterMotor
-        );
+        shooter = hardwareMap.get(DcMotorEx.class, Constants.shooterMotor);
 
         voltageSensors = hardwareMap.getAll(VoltageSensor.class);
 
         shooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        shooter.setDirection(DcMotorSimple.Direction.REVERSE);
+        shooter.setDirection(DcMotorSimple.Direction.FORWARD);
         shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
     }
 
@@ -101,10 +98,10 @@ public class Shooter implements Subsystem {
         // Compensate for battery voltage
         power *= getVoltageCompensation();
 
-//        // Accelerate quickly when far below target
-//        if (fastSpinUp && error > spinUpThreshold) {
-//            power = 1.0;
-//        }
+        // Accelerate quickly when far below target
+        if (error > toTicksPerSecond(150)) {
+            power = 1.0;
+        }
 
         shooter.setPower(clamp(power));
     }
@@ -183,6 +180,10 @@ public class Shooter implements Subsystem {
 
     public double  getPower() {
         return shooter.getPower();
+    }
+
+    public double toTicksPerSecond(double rpm) {
+        return rpm * Constants.ticksPerRev / 60;
     }
 
     // AUTONOMOUS ACTIONS

@@ -10,7 +10,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.auto.roadrunner.MecanumDrive;
 import org.firstinspires.ftc.teamcode.robot.Constants;
-import org.firstinspires.ftc.teamcode.archived.FlowerIntake;
+import org.firstinspires.ftc.teamcode.robot.subsystems.flowerintake.FlowerIntake;
 import org.firstinspires.ftc.teamcode.robot.subsystems.intake.Intake;
 import org.firstinspires.ftc.teamcode.robot.subsystems.pinpoint.PoseStorage;
 import org.firstinspires.ftc.teamcode.robot.subsystems.shooter.Shooter;
@@ -58,6 +58,7 @@ public class BlueSoloAuto extends LinearOpMode {
                         turret.updateAction(),
                         shooter.updateAction(),
                         new SequentialAction(
+                                flowerIntake.retractUp(),
                                 turret.setTargetAngleAction(-5),
                                 shooter.setTargetRPMAction(4300),
                                 shooter.waitUntilAtSpeedAction(5),
