@@ -1,0 +1,55 @@
+package org.firstinspires.ftc.teamcode.pedroauto;
+
+import com.pedropathing.api.PoseFactory;
+import com.pedropathing.follower.Follower;
+import com.pedropathing.ivy.Command;
+import com.pedropathing.ivy.Scheduler;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+
+import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.groups.Groups.sequential;
+import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+
+import org.firstinspires.ftc.teamcode.pedro.Constants;
+
+@Autonomous(name="PedroTestAuto", group="Test")
+public class PedroTestAuto extends OpMode {
+    private Follower follower;
+
+    private Command autoRoutine() {
+        return sequential(
+                follow.()
+//                follow(follower, startToScore()),
+//                // Add mechanism commands here.
+//                follow(follower, park())
+        );
+    }
+
+    @Override
+    public void init() {
+        Scheduler.reset();
+
+        follower = Constants.create(hardwareMap);
+        follower.setPose(PedroAutoPaths.start);
+        follower.update();
+    }
+
+    @Override
+    public void start() {
+        schedule(autoRoutine());
+    }
+
+    @Override
+    public void loop() {
+        follower.update();
+        Scheduler.execute();
+        // add your other methods needed in the loop here
+
+        telemetry.addData("X", follower.pose().x());
+        telemetry.addData("Y", follower.pose().y());
+        telemetry.addData("Heading", Math.toDegrees(follower.pose().heading()));
+        telemetry.addData("Follower Mode", follower.mode());
+        telemetry.update();
+    }
+}
