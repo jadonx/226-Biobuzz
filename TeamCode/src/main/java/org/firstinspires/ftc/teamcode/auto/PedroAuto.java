@@ -5,6 +5,7 @@ import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
+import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
@@ -19,12 +20,18 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 @Autonomous
 public class PedroAuto extends OpMode {
     private Follower follower;
+    private final PoseFactory poseFactory = PoseFactory.degrees();
+
+    private final Pose start = poseFactory.of(118.75, 118.75, 270);
+    private final Pose path1 = poseFactory.of(118.75, 70.75, 270);
+
+    public Path path1() {
+        return Paths.line(start, path1).linear(start, path1);
+    }
 
     private Command autoRoutine() {
-        PedroPaths paths = new PedroPaths();
         return sequential(
-                follow(follower, paths.path1()),
-                follow(follower, paths.path2()),
+                follow(follower, path1())
         );
     }
 
@@ -32,7 +39,7 @@ public class PedroAuto extends OpMode {
     public void init() {
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
-        follower.setPose(startPose);
+        follower.setPose(start);
         follower.update();
     }
 

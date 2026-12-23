@@ -19,11 +19,6 @@ public class FlowerIntake {
 
     FlowerIntakePosition position;
 
-    DoubleSupplier currentSupplier;
-    List<Double> currentValues = new ArrayList<>();
-    double averageCurrentValue;
-
-
     enum FlowerIntakePosition {
         UP(0.395),
         DOWN(0.040);
@@ -42,39 +37,18 @@ public class FlowerIntake {
     public FlowerIntake(HardwareMap hardwareMap, DoubleSupplier currentSupplier) {
         flowerIntake = hardwareMap.get(Servo.class, Constants.flowerIntakeServo);
         flowerIntake.setDirection(Servo.Direction.FORWARD);
-        this.currentSupplier = currentSupplier;
         position = FlowerIntakePosition.UP;
     }
 
     public void update() {
-        if (currentValues.size() > 5) {
-            currentValues.clear();
-        } else if (currentValues.size() == 5) {
-            currentValues.remove(0);
-        }
-        currentValues.add(currentSupplier.getAsDouble());
-
-        double sum = 0.0;
-        for (int i = 0; i < currentValues.size(); i++) {
-            sum += currentValues.get(i);
-        }
-        averageCurrentValue = sum / currentValues.size();
-
-        if (position == FlowerIntakePosition.DOWN && averageCurrentValue >= 1.5) {
-            currentValues.clear();
-            switchPosition();
-        }
-
         flowerIntake.setPosition(position.getPosition());
     }
 
     public void setPosition(FlowerIntakePosition position) {
-        currentValues.clear();
         this.position = position;
     }
 
     public void switchPosition() {
-        currentValues.clear();
         if (position == FlowerIntakePosition.UP) {
             position = FlowerIntakePosition.DOWN;
         } else {
@@ -84,10 +58,6 @@ public class FlowerIntake {
 
     public FlowerIntakePosition getPosition() {
         return position;
-    }
-
-    public double getAverageCurrentValue() {
-        return averageCurrentValue;
     }
 
     public Action setPosition(FlowerIntakePosition position, double timeoutSeconds) {
@@ -100,7 +70,6 @@ public class FlowerIntake {
                 if (!initialized) {
                     timer = new ElapsedTime();
                     setPosition(position);
-                    currentValues.clear();
                     initialized = true;
                 }
 
