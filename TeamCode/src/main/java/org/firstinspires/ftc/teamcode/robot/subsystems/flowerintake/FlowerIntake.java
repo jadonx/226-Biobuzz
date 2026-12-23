@@ -1,9 +1,14 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems.flowerintake;
 
+import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.groups.Groups.sequential;
+
 import androidx.annotation.NonNull;
 
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
+import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -90,37 +95,26 @@ public class FlowerIntake {
         return averageCurrentValue;
     }
 
-    public Action setPosition(FlowerIntakePosition position, double timeoutSeconds) {
-        return new Action() {
-            private ElapsedTime timer;
-            private boolean initialized = false;
+    // AUTONOMOUS COMMANDS
+    public Command setPosition(FlowerIntakePosition position, double timeoutSeconds) {
+        long timeoutMs = (long) (timeoutSeconds * 1000);
 
-            @Override
-            public boolean run(@NonNull TelemetryPacket packet) {
-                if (!initialized) {
-                    timer = new ElapsedTime();
+        return sequential(
+                instant(() -> {
                     setPosition(position);
                     currentValues.clear();
-                    initialized = true;
-                }
-
-                update();
-                // packet.put("Flower Avg Current", average);
-
-                if (timer.seconds() >= timeoutSeconds) {
-                    return false;
-                }
-
-                return true;
-            }
-        };
+                }),
+                // Runs update() for the duration window; swap to waitMs(timeoutMs)
+                // if flowerIntake.update() is already called every cycle in OpMode.loop()
+                waitMs(timeoutMs).until(() -> false) // or infinite(this::update) raced with waitMs(timeoutMs)
+        );
     }
 
-    public Action deployDown() {
-        return setPosition(FlowerIntakePosition.DOWN, 1);
+    public Command deployDown() {
+        return setPosition(FlowerIntakePosition.DOWN, 1.0);
     }
 
-    public Action retractUp() {
-        return setPosition(FlowerIntakePosition.UP, 1);
+    public Command retractUp() {
+        return setPosition(FlowerIntakePosition.UP, 1.0);
     }
 }

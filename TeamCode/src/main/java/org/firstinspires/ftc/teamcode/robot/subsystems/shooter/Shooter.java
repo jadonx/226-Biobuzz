@@ -1,11 +1,16 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems.shooter;
 
+import static com.pedropathing.ivy.commands.Commands.infinite;
+import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
+
 import androidx.annotation.NonNull;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.InstantAction;
+import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -186,45 +191,21 @@ public class Shooter implements Subsystem {
         return rpm * Constants.ticksPerRev / 60;
     }
 
-    // AUTONOMOUS ACTIONS
-    public Action updateAction() {
-        return new Action() {
-            @Override
-            public boolean run(@NonNull TelemetryPacket packet) {
-                update();
-                return true; // always keep PID running
-            }
-        };
+    // AUTONOMOUS COMMANDS
+    public Command updateCommand() {
+        return infinite(this::update);
     }
 
-    public Action setTargetRPMAction(double rpm) {
-        return new InstantAction(() -> setTargetRPM(rpm));
+    public Command setTargetRPMCommand(double rpm) {
+        return instant(() -> setTargetRPM(rpm));
     }
 
-    public Action stopAction() {
-        return new InstantAction(() -> setTargetRPM(0));
+    public Command stopCommand() {
+        return instant(() -> setTargetRPM(0));
     }
 
-    public Action waitUntilAtSpeedAction(double timeoutSeconds) {
-        return new Action() {
-            private ElapsedTime timer;
-            private boolean initialized = false;
-
-            @Override
-            public boolean run(@NonNull TelemetryPacket packet) {
-                if (!initialized) {
-                    timer = new ElapsedTime();
-                    initialized = true;
-                }
-
-                boolean reachedRPM = Math.abs(getTargetRPM() - getCurrentRPM()) < 150;
-
-                if (reachedRPM || timer.seconds() >= timeoutSeconds) {
-                    return false;
-                }
-
-                return true;
-            }
-        };
+    public Command waitUntilAtSpeedCommand(double timeoutSeconds) {
+        return waitMs((long) (timeoutSeconds * 1000))
+                .until(() -> Math.abs(getTargetRPM() - getCurrentRPM()) < 150);
     }
 }

@@ -1,12 +1,18 @@
 
 package org.firstinspires.ftc.teamcode.robot.subsystems.turret;
 
+import static com.pedropathing.ivy.commands.Commands.infinite;
+import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.commands.Commands.waitUntil;
+
 import androidx.annotation.NonNull;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.InstantAction;
+import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -121,33 +127,17 @@ public class Turret {
         turret.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
     }
 
-    // AUTONOMOUS ACTIONS
+    // AUTONOMOUS COMMANDS
 
-    public Action updateAction() {
-        return new Action() {
-            @Override
-            public boolean run(@NonNull TelemetryPacket packet) {
-                update();
-                return true;
-            }
-        };
+    public Command updateCommand() {
+        return infinite(this::update);
     }
 
-    public Action setTargetAngleAction(double angle) {
-        return new InstantAction(() -> setTargetAngle(angle));
+    public Command setTargetAngleCommand(double angle) {
+        return instant(() -> setTargetAngle(angle));
     }
-
-    // Retained for compatibility with existing autonomous code.
-    public Action setTargetRPMAction(double angle) {
-        return setTargetAngleAction(angle);
-    }
-
-    public Action waitUntilAtTargetAction() {
-        return new Action() {
-            @Override
-            public boolean run(@NonNull TelemetryPacket packet) {
-                return Math.abs(getAngleError()) >= 1.5;
-            }
-        };
+    public Command waitUntilAtTargetCommand(double timeoutSeconds) {
+        return waitMs((long) (timeoutSeconds * 1000))
+                .until(() -> Math.abs(getAngleError()) < 1.5);
     }
 }
