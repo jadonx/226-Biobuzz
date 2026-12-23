@@ -58,13 +58,7 @@ public class PedroTestAuto extends OpMode {
         turret = new Turret(hardwareMap);
         turret.resetTurretEncoder();
         turret.setTurretBehavior();
-        flowerIntake = new FlowerIntake(hardwareMap, () ->
-                expansionHub.getCurrent(CurrentUnit.AMPS)
-                        - drive.getCurrent()
-                        - intake.getCurrent()
-                        - transfer.getCurrent()
-                        - shooter.getCurrent()
-        );
+        flowerIntake = new FlowerIntake(hardwareMap);
 
         Scheduler.reset();
         paths = new PedroPaths();
