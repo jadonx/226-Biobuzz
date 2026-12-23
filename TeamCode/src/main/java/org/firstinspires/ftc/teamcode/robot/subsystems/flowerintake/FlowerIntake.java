@@ -25,8 +25,8 @@ public class FlowerIntake {
 
 
     enum FlowerIntakePosition {
-        UP(0.43),
-        DOWN(0.047);
+        UP(0.395),
+        DOWN(0.040);
 
         private double position;
 

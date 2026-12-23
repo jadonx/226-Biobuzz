@@ -19,27 +19,12 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 @Autonomous
 public class PedroAuto extends OpMode {
     private Follower follower;
-    private final PoseFactory poseFactory = PoseFactory.degrees();
-
-    // Poses
-    private final Pose startPose = poseFactory.of(24, 24, 0);
-    private final Pose scorePose = poseFactory.of(48, 48, 90);
-    private final Pose parkPose = poseFactory.of(72, 48, 90);
-
-    // Path methods
-    private Path startToScore() {
-        return line(startPose, scorePose).linear(startPose, scorePose);
-    }
-
-    private Path park(){
-        return line(scorePose, parkPose).linear(scorePose, parkPose);
-    }
 
     private Command autoRoutine() {
+        PedroPaths paths = new PedroPaths();
         return sequential(
-                follow(follower, startToScore()),
-                // Add mechanism commands here.
-                follow(follower, park())
+                follow(follower, paths.path1()),
+                follow(follower, paths.path2()),
         );
     }
 
