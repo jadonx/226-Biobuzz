@@ -44,42 +44,21 @@ public class FlowerIntake {
         }
     }
 
-    public FlowerIntake(HardwareMap hardwareMap, DoubleSupplier currentSupplier) {
+    public FlowerIntake(HardwareMap hardwareMap) {
         flowerIntake = hardwareMap.get(Servo.class, Constants.flowerIntakeServo);
         flowerIntake.setDirection(Servo.Direction.FORWARD);
-        // this.currentSupplier = currentSupplier;
         position = FlowerIntakePosition.UP;
     }
 
     public void update() {
-//        if (currentValues.size() > 5) {
-//            currentValues.clear();
-//        } else if (currentValues.size() == 5) {
-//            currentValues.remove(0);
-//        }
-//        currentValues.add(currentSupplier.getAsDouble());
-//
-//        double sum = 0.0;
-//        for (int i = 0; i < currentValues.size(); i++) {
-//            sum += currentValues.get(i);
-//        }
-//        averageCurrentValue = sum / currentValues.size();
-//
-//        if (position == FlowerIntakePosition.DOWN && averageCurrentValue >= 1.5) {
-//            currentValues.clear();
-//            switchPosition();
-//        }
-
         flowerIntake.setPosition(position.getPosition());
     }
 
     public void setPosition(FlowerIntakePosition position) {
-//        currentValues.clear();
         this.position = position;
     }
 
     public void switchPosition() {
-//        currentValues.clear();
         if (position == FlowerIntakePosition.UP) {
             position = FlowerIntakePosition.DOWN;
         } else {
@@ -91,16 +70,12 @@ public class FlowerIntake {
         return position;
     }
 
-//    public double getAverageCurrentValue() {
-//        return averageCurrentValue;
-//    }
-
     // AUTONOMOUS COMMANDS
     public Command deployDown() {
-        return setPosition(FlowerIntakePosition.DOWN, 1.0);
+        return instant(() -> setPosition(FlowerIntakePosition.DOWN));
     }
 
     public Command retractUp() {
-        return setPosition(FlowerIntakePosition.UP, 1.0);
+        return instant(() -> setPosition(FlowerIntakePosition.UP));
     }
 }

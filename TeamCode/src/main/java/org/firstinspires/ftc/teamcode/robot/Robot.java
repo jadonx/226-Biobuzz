@@ -44,7 +44,7 @@ public class Robot {
         turret = new Turret(hardwareMap);
         turret.setTurretBehavior();
         shooter = new Shooter(hardwareMap);
-        flowerIntake = new FlowerIntake(hardwareMap, this::getIsolatedFlowerCurrent);
+        flowerIntake = new FlowerIntake(hardwareMap);
         indicator = new RGBIndicator(hardwareMap);
         pinpoint = new Pinpoint(hardwareMap);
         // pinpoint.setPose(-64, 66, 0);
