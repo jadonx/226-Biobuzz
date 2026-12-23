@@ -12,7 +12,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import org.firstinspires.ftc.teamcode.robot.Constants;
 
 @Config
-@TeleOp(name="Shooter Test", group="Test")
+@TeleOp(name="ShooterTest", group="Test")
 public class ShooterTest extends OpMode {
     Shooter shooter;
     DcMotorEx intake;

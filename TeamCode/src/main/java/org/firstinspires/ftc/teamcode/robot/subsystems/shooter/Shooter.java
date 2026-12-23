@@ -1,11 +1,16 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems.shooter;
 
+import static com.pedropathing.ivy.commands.Commands.infinite;
+import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
+
 import androidx.annotation.NonNull;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.InstantAction;
+import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -26,9 +31,9 @@ public class Shooter implements Subsystem {
     private final List<VoltageSensor> voltageSensors;
 
     // Feedforward + P
-    public static double kS = 0.13;
-    public static double kV = 0.00036;
-    public static double kP = 0;
+    public static double kS = 0.14;
+    public static double kV = 0.000363;
+    public static double kP = 0.005;
 
     // Battery compensation
     private double nominalVoltage = 12.0;
@@ -36,15 +41,12 @@ public class Shooter implements Subsystem {
     private double targetVelocity;
 
     public Shooter(HardwareMap hardwareMap) {
-        shooter = hardwareMap.get(
-                DcMotorEx.class,
-                Constants.shooterMotor
-        );
+        shooter = hardwareMap.get(DcMotorEx.class, Constants.shooterMotor);
 
         voltageSensors = hardwareMap.getAll(VoltageSensor.class);
 
         shooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        shooter.setDirection(DcMotorSimple.Direction.REVERSE);
+        shooter.setDirection(DcMotorSimple.Direction.FORWARD);
         shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
     }
 
@@ -101,10 +103,10 @@ public class Shooter implements Subsystem {
         // Compensate for battery voltage
         power *= getVoltageCompensation();
 
-//        // Accelerate quickly when far below target
-//        if (fastSpinUp && error > spinUpThreshold) {
-//            power = 1.0;
-//        }
+        // Accelerate quickly when far below target
+        if (error > toTicksPerSecond(150)) {
+            power = 1.0;
+        }
 
         shooter.setPower(clamp(power));
     }
@@ -160,10 +162,7 @@ public class Shooter implements Subsystem {
     }
 
     public double getCurrentRPM() {
-        return Math.abs(
-                shooter.getVelocity()
-                        / Constants.ticksPerRev * 60
-        );
+        return Math.abs(shooter.getVelocity() / Constants.ticksPerRev * 60);
     }
 
     public void setTargetRPM(double targetRPM) {
@@ -188,45 +187,25 @@ public class Shooter implements Subsystem {
         return shooter.getPower();
     }
 
-    // AUTONOMOUS ACTIONS
-    public Action updateAction() {
-        return new Action() {
-            @Override
-            public boolean run(@NonNull TelemetryPacket packet) {
-                update();
-                return true; // always keep PID running
-            }
-        };
+    public double toTicksPerSecond(double rpm) {
+        return rpm * Constants.ticksPerRev / 60;
     }
 
-    public Action setTargetRPMAction(double rpm) {
-        return new InstantAction(() -> setTargetRPM(rpm));
+    // AUTONOMOUS COMMANDS
+    public Command updateCommand() {
+        return infinite(this::update);
     }
 
-    public Action stopAction() {
-        return new InstantAction(() -> setTargetRPM(0));
+    public Command setTargetRPMCommand(double rpm) {
+        return instant(() -> setTargetRPM(rpm));
     }
 
-    public Action waitUntilAtSpeedAction(double timeoutSeconds) {
-        return new Action() {
-            private ElapsedTime timer;
-            private boolean initialized = false;
+    public Command stopCommand() {
+        return instant(() -> setTargetRPM(0));
+    }
 
-            @Override
-            public boolean run(@NonNull TelemetryPacket packet) {
-                if (!initialized) {
-                    timer = new ElapsedTime();
-                    initialized = true;
-                }
-
-                boolean reachedRPM = Math.abs(getTargetRPM() - getCurrentRPM()) < 150;
-
-                if (reachedRPM || timer.seconds() >= timeoutSeconds) {
-                    return false;
-                }
-
-                return true;
-            }
-        };
+    public Command waitUntilAtSpeedCommand(double timeoutSeconds) {
+        return waitMs((long) (timeoutSeconds * 1000))
+                .until(() -> Math.abs(getTargetRPM() - getCurrentRPM()) < 150);
     }
 }

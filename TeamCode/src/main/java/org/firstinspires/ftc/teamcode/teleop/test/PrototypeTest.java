@@ -7,7 +7,7 @@ import com.acmerobotics.roadrunner.Pose2d;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.auto.roadrunner.Drawing;
+import org.firstinspires.ftc.teamcode.archived.auto.roadrunner.Drawing;
 import org.firstinspires.ftc.teamcode.robot.Constants;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 
@@ -18,8 +18,6 @@ public class PrototypeTest extends OpMode {
 
     FtcDashboard dashboard;
     TelemetryPacket packet;
-
-    public static double targetRPM;
 
     @Override
     public void init() {

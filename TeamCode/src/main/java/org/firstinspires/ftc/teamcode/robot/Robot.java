@@ -6,7 +6,6 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
-import org.firstinspires.ftc.teamcode.auto.BlueSoloAuto;
 import org.firstinspires.ftc.teamcode.robot.subsystems.RGBIndicator.RGBIndicator;
 import org.firstinspires.ftc.teamcode.robot.subsystems.drivetrain.Drivetrain;
 import org.firstinspires.ftc.teamcode.robot.subsystems.flowerintake.FlowerIntake;
@@ -35,9 +34,6 @@ public class Robot {
     private boolean runTransfer = false;
     private boolean runShooter = false;
     private boolean fixedTurret = false;
-
-    private boolean flowerIntakeIsUp = true;
-    private boolean flowerIntakeMoving = false;
 
     private Constants.AllianceColor allianceColor;
 
@@ -94,9 +90,9 @@ public class Robot {
     }
 
     private void updateTransfer() {
-        if (gamepad1.b) {
+        if (gamepad1.a) {
             runTransfer = true;
-        } else if (!gamepad1.b) {
+        } else if (!gamepad1.a) {
             runTransfer = false;
         }
 
@@ -167,20 +163,10 @@ public class Robot {
     }
 
     private void updateFlowerIntake() {
-        if (gamepad1.aWasPressed() && !flowerIntakeMoving) {
-            flowerIntakeMoving = true;
+        if (gamepad1.bWasPressed()) {
+            flowerIntake.switchPosition();
         }
-
-        if (flowerIntakeMoving) {
-            double power = flowerIntakeIsUp ? -1.0 : 1.0;
-
-            boolean stalled = flowerIntake.update(power);
-
-            if (stalled) {
-                flowerIntakeMoving = false;
-                flowerIntakeIsUp = !flowerIntakeIsUp;
-            }
-        }
+        flowerIntake.update();
     }
 
     private double getIsolatedFlowerCurrent() {

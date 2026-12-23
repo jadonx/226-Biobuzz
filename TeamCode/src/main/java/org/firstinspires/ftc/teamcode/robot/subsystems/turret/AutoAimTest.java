@@ -9,7 +9,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
-import org.firstinspires.ftc.teamcode.auto.roadrunner.Drawing;
+import org.firstinspires.ftc.teamcode.archived.auto.roadrunner.Drawing;
 import org.firstinspires.ftc.teamcode.robot.Constants;
 import org.firstinspires.ftc.teamcode.robot.subsystems.drivetrain.Drivetrain;
 import org.firstinspires.ftc.teamcode.robot.subsystems.pinpoint.Pinpoint;

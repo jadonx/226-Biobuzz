@@ -11,7 +11,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
-import org.firstinspires.ftc.teamcode.auto.roadrunner.Drawing;
+import org.firstinspires.ftc.teamcode.archived.auto.roadrunner.Drawing;
 import org.firstinspires.ftc.teamcode.robot.Constants;
 
 @TeleOp(name="PinpointTest", group="Test")

@@ -1,104 +1,106 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems.flowerintake;
 
+import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.groups.Groups.sequential;
+
 import androidx.annotation.NonNull;
 
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
-import com.qualcomm.robotcore.hardware.CRServo;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.robot.Constants;
-import org.firstinspires.ftc.teamcode.robot.utils.Subsystem;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.DoubleSupplier;
 
-public class FlowerIntake implements Subsystem {
-    CRServo flowerIntake;
-    DoubleSupplier currentSupplier;
+public class FlowerIntake {
+    Servo flowerIntake;
 
-    List<Double> currents = new ArrayList<>();
-    double average = 0.0;
+    FlowerIntakePosition position;
 
-    boolean moving = false;
+//    DoubleSupplier currentSupplier;
+//    List<Double> currentValues = new ArrayList<>();
+//    double averageCurrentValue;
+
+
+    enum FlowerIntakePosition {
+        UP(0.395),
+        DOWN(0.040);
+
+        private double position;
+
+        FlowerIntakePosition(double position) {
+            this.position = position;
+        }
+
+        public double getPosition() {
+            return position;
+        }
+    }
 
     public FlowerIntake(HardwareMap hardwareMap, DoubleSupplier currentSupplier) {
-        flowerIntake = hardwareMap.get(CRServo.class, Constants.flowerIntakeMotor);
-        flowerIntake.setDirection(DcMotorSimple.Direction.FORWARD);
-        this.currentSupplier = currentSupplier;
+        flowerIntake = hardwareMap.get(Servo.class, Constants.flowerIntakeServo);
+        flowerIntake.setDirection(Servo.Direction.FORWARD);
+        // this.currentSupplier = currentSupplier;
+        position = FlowerIntakePosition.UP;
     }
 
-    public boolean update(double power) {
-        if (power == 0.0) {
-            flowerIntake.setPower(0.0);
-            moving = false;
-            currents.clear();
-            return false;
-        }
+    public void update() {
+//        if (currentValues.size() > 5) {
+//            currentValues.clear();
+//        } else if (currentValues.size() == 5) {
+//            currentValues.remove(0);
+//        }
+//        currentValues.add(currentSupplier.getAsDouble());
+//
+//        double sum = 0.0;
+//        for (int i = 0; i < currentValues.size(); i++) {
+//            sum += currentValues.get(i);
+//        }
+//        averageCurrentValue = sum / currentValues.size();
+//
+//        if (position == FlowerIntakePosition.DOWN && averageCurrentValue >= 1.5) {
+//            currentValues.clear();
+//            switchPosition();
+//        }
 
-        if (!moving) {
-            moving = true;
-            currents.clear();
-        }
-
-        if (currents.size() >= 5) {
-            currents.remove(0);
-        }
-        currents.add(currentSupplier.getAsDouble());
-
-        double sum = 0.0;
-        for (int i = 0; i < currents.size(); i++) {
-            sum += currents.get(i);
-        }
-        average = sum / currents.size();
-
-        if (average >= 0.6) {
-            flowerIntake.setPower(0.0);
-            moving = false;
-            currents.clear();
-            return true;
-        }
-
-        flowerIntake.setPower(power);
-
-        return false;
-    }
-    public Action moveUntilStall(double power, double timeoutSeconds) {
-        return new Action() {
-            private ElapsedTime timer;
-            private boolean initialized = false;
-
-            @Override
-            public boolean run(@NonNull TelemetryPacket packet) {
-                if (!initialized) {
-                    timer = new ElapsedTime();
-                    moving = false;
-                    currents.clear();
-                    initialized = true;
-                }
-
-                boolean stalled = update(power);
-                // packet.put("Flower Avg Current", average);
-
-                if (stalled || timer.seconds() >= timeoutSeconds) {
-                    update(0.0);
-                    return false;
-                }
-
-                return true;
-            }
-        };
+        flowerIntake.setPosition(position.getPosition());
     }
 
-    public Action deployDown() {
-        return moveUntilStall(-1.0, 4.5);
+    public void setPosition(FlowerIntakePosition position) {
+//        currentValues.clear();
+        this.position = position;
     }
 
-    public Action retractUp() {
-        return moveUntilStall(1.0, 4.5);
+    public void switchPosition() {
+//        currentValues.clear();
+        if (position == FlowerIntakePosition.UP) {
+            position = FlowerIntakePosition.DOWN;
+        } else {
+            position = FlowerIntakePosition.UP;
+        }
     }
 
+    public FlowerIntakePosition getPosition() {
+        return position;
+    }
+
+//    public double getAverageCurrentValue() {
+//        return averageCurrentValue;
+//    }
+
+    // AUTONOMOUS COMMANDS
+    public Command deployDown() {
+        return setPosition(FlowerIntakePosition.DOWN, 1.0);
+    }
+
+    public Command retractUp() {
+        return setPosition(FlowerIntakePosition.UP, 1.0);
+    }
 }
