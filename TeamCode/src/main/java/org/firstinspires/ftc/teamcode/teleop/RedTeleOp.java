@@ -10,7 +10,7 @@ import org.firstinspires.ftc.teamcode.robot.Constants;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 
 @Config
-@TeleOp(name = "RedTeleOp", group = "TeleOp")
+@TeleOp(name = "RedTeleOp", group = "!TeleOp")
 public class RedTeleOp extends OpMode {
     Robot robot;
 

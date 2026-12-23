@@ -24,14 +24,14 @@ public class FlowerIntake {
 
     FlowerIntakePosition position;
 
-    DoubleSupplier currentSupplier;
-    List<Double> currentValues = new ArrayList<>();
-    double averageCurrentValue;
+//    DoubleSupplier currentSupplier;
+//    List<Double> currentValues = new ArrayList<>();
+//    double averageCurrentValue;
 
 
     enum FlowerIntakePosition {
-        UP(0.43),
-        DOWN(0.047);
+        UP(0.395),
+        DOWN(0.040);
 
         private double position;
 
@@ -47,39 +47,39 @@ public class FlowerIntake {
     public FlowerIntake(HardwareMap hardwareMap, DoubleSupplier currentSupplier) {
         flowerIntake = hardwareMap.get(Servo.class, Constants.flowerIntakeServo);
         flowerIntake.setDirection(Servo.Direction.FORWARD);
-        this.currentSupplier = currentSupplier;
+        // this.currentSupplier = currentSupplier;
         position = FlowerIntakePosition.UP;
     }
 
     public void update() {
-        if (currentValues.size() > 5) {
-            currentValues.clear();
-        } else if (currentValues.size() == 5) {
-            currentValues.remove(0);
-        }
-        currentValues.add(currentSupplier.getAsDouble());
-
-        double sum = 0.0;
-        for (int i = 0; i < currentValues.size(); i++) {
-            sum += currentValues.get(i);
-        }
-        averageCurrentValue = sum / currentValues.size();
-
-        if (position == FlowerIntakePosition.DOWN && averageCurrentValue >= 1.5) {
-            currentValues.clear();
-            switchPosition();
-        }
+//        if (currentValues.size() > 5) {
+//            currentValues.clear();
+//        } else if (currentValues.size() == 5) {
+//            currentValues.remove(0);
+//        }
+//        currentValues.add(currentSupplier.getAsDouble());
+//
+//        double sum = 0.0;
+//        for (int i = 0; i < currentValues.size(); i++) {
+//            sum += currentValues.get(i);
+//        }
+//        averageCurrentValue = sum / currentValues.size();
+//
+//        if (position == FlowerIntakePosition.DOWN && averageCurrentValue >= 1.5) {
+//            currentValues.clear();
+//            switchPosition();
+//        }
 
         flowerIntake.setPosition(position.getPosition());
     }
 
     public void setPosition(FlowerIntakePosition position) {
-        currentValues.clear();
+//        currentValues.clear();
         this.position = position;
     }
 
     public void switchPosition() {
-        currentValues.clear();
+//        currentValues.clear();
         if (position == FlowerIntakePosition.UP) {
             position = FlowerIntakePosition.DOWN;
         } else {
@@ -91,25 +91,11 @@ public class FlowerIntake {
         return position;
     }
 
-    public double getAverageCurrentValue() {
-        return averageCurrentValue;
-    }
+//    public double getAverageCurrentValue() {
+//        return averageCurrentValue;
+//    }
 
     // AUTONOMOUS COMMANDS
-    public Command setPosition(FlowerIntakePosition position, double timeoutSeconds) {
-        long timeoutMs = (long) (timeoutSeconds * 1000);
-
-        return sequential(
-                instant(() -> {
-                    setPosition(position);
-                    currentValues.clear();
-                }),
-                // Runs update() for the duration window; swap to waitMs(timeoutMs)
-                // if flowerIntake.update() is already called every cycle in OpMode.loop()
-                waitMs(timeoutMs).until(() -> false) // or infinite(this::update) raced with waitMs(timeoutMs)
-        );
-    }
-
     public Command deployDown() {
         return setPosition(FlowerIntakePosition.DOWN, 1.0);
     }

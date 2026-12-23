@@ -128,14 +128,6 @@ public class Turret {
     }
 
     // AUTONOMOUS COMMANDS
-
-    public Command updateCommand() {
-        return infinite(this::update);
-    }
-
-    public Command setTargetAngleCommand(double angle) {
-        return instant(() -> setTargetAngle(angle));
-    }
     public Command waitUntilAtTargetCommand(double timeoutSeconds) {
         return waitMs((long) (timeoutSeconds * 1000))
                 .until(() -> Math.abs(getAngleError()) < 1.5);
