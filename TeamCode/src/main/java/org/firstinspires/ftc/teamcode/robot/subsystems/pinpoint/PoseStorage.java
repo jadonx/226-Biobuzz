@@ -6,6 +6,7 @@ import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.InstantAction;
 import com.acmerobotics.roadrunner.Pose2d;
+import com.pedropathing.math.Pose;
 
 import java.util.function.Supplier;
 
@@ -43,7 +44,16 @@ public class PoseStorage {
     public static double getHeading() {
         return heading;
     }
+    public static void updateFromPedro(Pose pedroPose) {
+        double pedroX = pedroPose.x();
+        double pedroY = pedroPose.y();
+        double pedroDeg = Math.toDegrees(pedroPose.heading());
 
+        // 180° flip of Pedro's [0, 144] visualizer frame with CCW-increasing heading
+        xCoord = 144.0 - pedroX;
+        yCoord = 144.0 - pedroY;
+        heading = normalizeDegrees(pedroDeg + 180.0);
+    }
     public static void updateFromRoadRunner(Pose2d rrPose) {
         double rrX = rrPose.position.x;
         double rrY = rrPose.position.y;
@@ -60,20 +70,5 @@ public class PoseStorage {
         while (deg > 180.0) deg -= 360.0;
         while (deg <= -180.0) deg += 360.0;
         return deg;
-    }
-
-    // AUTO ACTIONS
-    public static Action continuousUpdateFromRR(Supplier<Pose2d> rrPoseSupplier) {
-        return new Action() {
-            @Override
-            public boolean run(@NonNull TelemetryPacket packet) {
-                updateFromRoadRunner(rrPoseSupplier.get());
-                return true;
-            }
-        };
-    }
-
-    public static Action updateOnceAction(Supplier<Pose2d> poseSupplier) {
-        return new InstantAction(() -> updatePose(poseSupplier.get().position.x, poseSupplier.get().position.y, poseSupplier.get().heading.toDouble()));
     }
 }
