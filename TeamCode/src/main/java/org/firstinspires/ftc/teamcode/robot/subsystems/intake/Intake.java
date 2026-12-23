@@ -1,9 +1,14 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems.intake;
 
+import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.groups.Groups.sequential;
+
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.InstantAction;
 import com.acmerobotics.roadrunner.SequentialAction;
 import com.acmerobotics.roadrunner.SleepAction;
+import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -32,18 +37,18 @@ public class Intake implements Subsystem {
     }
 
     // AUTONOMOUS ACTIONS
-    public Action startIntake(double power) {
-        return new InstantAction(() -> update(power));
+    public Command startIntake(double power) {
+        return instant(() -> update(power));
     }
 
-    public Action stopIntake() {
-        return new InstantAction(() -> update(0));
+    public Command stopIntake() {
+        return instant(() -> update(0));
     }
 
-    public Action runForSeconds(double seconds, double power) {
-        return new SequentialAction(
+    public Command runForSeconds(double seconds, double power) {
+        return sequential(
                 startIntake(power),
-                new SleepAction(seconds),
+                waitMs((long) (seconds * 1000)),
                 stopIntake()
         );
     }
