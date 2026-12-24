@@ -96,6 +96,16 @@ public class Pinpoint implements Subsystem {
         return getClosestGoal(Constants.redGoal1, Constants.redGoal2);
     }
 
+    // Get x distance to goal
+    public double getdx(Pose2D target) {
+        return target.getX(DistanceUnit.INCH) - getX();
+    }
+
+    // Get y distance to goal
+    public double getdy(Pose2D target) {
+        return target.getY(DistanceUnit.INCH) - getY();
+    }
+
     public double getAngleToRadians(Pose2D target) {
 //        double dx = target.getX(DistanceUnit.INCH) - getX();
 //        double dy = target.getY(DistanceUnit.INCH) - getY();
@@ -108,12 +118,13 @@ public class Pinpoint implements Subsystem {
         return Math.atan2(uy * 100  - 1.1 * getVelocityY(), ux * 100 - 1.1 * getVelocityX());
     }
 
-    public double getAngleToDegrees(Pose2D target) {
-        return Math.toDegrees(getAngleToRadians(target));
+    private double getAngleToDegrees(double radians) {
+        return Math.toDegrees(radians);
     }
 
-    public double getAngleError(Pose2D target) {
-        double error = getAngleToDegrees(target) - getHeading();
+    // Takes calculated radians to goal and converts that to angle error
+    public double getAngleError(double radians) {
+        double error = getAngleToDegrees(radians) - getHeading();
         while (error > 180) error -= 360;
         while (error <= -180) error += 360;
         return error;

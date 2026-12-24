@@ -1,8 +1,10 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems.pinpoint;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+@Disabled
 @TeleOp(name="PoseStorageTest", group="Test")
 public class PoseStorageTest extends OpMode {
     private Pinpoint pinpoint;

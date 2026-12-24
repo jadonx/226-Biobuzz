@@ -34,6 +34,7 @@ public class Robot {
     private boolean runTransfer = false;
     private boolean runShooter = false;
     private boolean fixedTurret = false;
+    private double targetRPM = 0;
 
     private Constants.AllianceColor allianceColor;
 
@@ -70,7 +71,15 @@ public class Robot {
     }
 
     private void updateDrive() {
-        drivetrain.driveFieldCentric(gamepad1.left_stick_x, -gamepad1.left_stick_y, gamepad1.right_stick_x);
+        double multiplier;
+
+        if (runTransfer) {
+            multiplier = 0.5;
+        } else {
+            multiplier = 1;
+        }
+
+        drivetrain.driveFieldCentric(gamepad1.left_stick_x, -gamepad1.left_stick_y, gamepad1.right_stick_x, multiplier);
 
         if (gamepad1.x) {
             drivetrain.resetHeading();
@@ -110,15 +119,7 @@ public class Robot {
             fixedTurret = !fixedTurret;
         }
 
-        double angleError;
-
-        if (allianceColor == Constants.AllianceColor.BLUE) {
-            angleError = pinpoint.getAngleError(pinpoint.getClosestBlueGoal());
-        } else if (allianceColor == Constants.AllianceColor.RED) {
-            angleError = pinpoint.getAngleError(pinpoint.getClosestRedGoal());
-        } else {
-            angleError = 0;
-        }
+        double angleError = getSOTMAngleError();
 
         if (fixedTurret) {
             turret.setTargetAngle(0);
@@ -133,8 +134,6 @@ public class Robot {
         if (gamepad1.yWasPressed()) {
             runShooter = !runShooter;
         }
-
-        double targetRPM;
 
         if (allianceColor == Constants.AllianceColor.BLUE) {
             targetRPM = shooterRegression(pinpoint.getDistanceTo(pinpoint.getClosestBlueGoal()));
@@ -160,6 +159,48 @@ public class Robot {
 
     private double shooterRegression(double distance) {
         return 11.21947 * distance + 3721.01098;
+    }
+
+    // calculates the new ball velocity vector components for shooting on the move
+    public double[] getBallVelocity() {
+        double dx = 0, dy = 0;
+
+        if (allianceColor == Constants.AllianceColor.BLUE) {
+            dx = pinpoint.getdx(pinpoint.getClosestBlueGoal());
+            dy = pinpoint.getdy(pinpoint.getClosestBlueGoal());
+        } else if (allianceColor == Constants.AllianceColor.RED) {
+            dx = pinpoint.getdx(pinpoint.getClosestRedGoal());
+            dy = pinpoint.getdy(pinpoint.getClosestRedGoal());
+        }
+
+        double sqrt = Math.sqrt(dx * dx + dy * dy);
+        double ux = dx / sqrt; // get unit vector components of ball velocity
+        double uy = dy / sqrt;
+
+        double ballVelocity = shooterRPMToBallVelocity(getCurrentRPM());
+
+        // 0: x, 1: y
+        return new double[]{ux * ballVelocity, uy * ballVelocity};
+    }
+
+    public double getSOTMAngleError() {
+        double[] ballVelocityComponents = getBallVelocity();
+
+        // k-value may still need to be tuned
+        return pinpoint.getAngleError(Math.atan2(getBallVelocity()[1] - 1.2 * getVelocityY(), getBallVelocity()[0] - 1.2 * getVelocityX()));
+    }
+
+    public double getSOTMRPM() {
+        return 0.0;
+    }
+
+    // conversion between shooter rpm and ball velocity
+    private double shooterRPMToBallVelocity(double rpm) {
+        return (0.0169388 * rpm) + 31.36735;
+    }
+
+    private double ballVelocityToShooterRPM(double velocity) {
+        return (velocity - 31.36735) / 0.0169388;
     }
 
     private void updateFlowerIntake() {

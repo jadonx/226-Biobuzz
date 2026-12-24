@@ -4,6 +4,7 @@ import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Pose2d;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -15,6 +16,7 @@ import org.firstinspires.ftc.teamcode.robot.subsystems.drivetrain.Drivetrain;
 
 import org.firstinspires.ftc.teamcode.robot.subsystems.pinpoint.Pinpoint;
 
+@Disabled
 @Config
 @TeleOp(name="LocalizationBlue")
 public class LocalizationBlue extends OpMode {
@@ -43,7 +45,7 @@ public class LocalizationBlue extends OpMode {
             drivetrain.resetHeading();
         }
 
-        drivetrain.driveFieldCentric(gamepad1.left_stick_x, -gamepad1.left_stick_y, gamepad1.right_stick_x);
+        // drivetrain.driveFieldCentric(gamepad1.left_stick_x, -gamepad1.left_stick_y, gamepad1.right_stick_x);
         pinpoint.update();
 
         Pose2D targetGoal = pinpoint.getClosestBlueGoal();
@@ -54,10 +56,10 @@ public class LocalizationBlue extends OpMode {
         double currentAngle = pinpoint.getHeading();
         double distanceToGoal = pinpoint.getDistanceTo(targetGoal);
         double targetAngleRadians = pinpoint.getAngleToRadians(targetGoal);
-        double targetAngleDegrees = pinpoint.getAngleToDegrees(targetGoal);
-        double angleError = pinpoint.getAngleError(targetGoal);
+        // double targetAngleDegrees = pinpoint.getAngleToDegrees(targetGoal);
+        // double angleError = pinpoint.getAngleError(targetGoal);
 
-        turret.setTargetAngle(angleError);
+        // turret.setTargetAngle(angleError);
         turret.update();
 
         telemetry.addData("Closest Goal", targetGoalName);
@@ -65,8 +67,8 @@ public class LocalizationBlue extends OpMode {
         telemetry.addData("Y (in)", String.format("%.2f", currentY));
         telemetry.addData("Heading (deg)", String.format("%.2f", currentAngle));
         telemetry.addData("Distance to Goal (in)", String.format("%.2f", distanceToGoal));
-        telemetry.addData("Target Angle (deg)", String.format("%.2f", targetAngleDegrees));
-        telemetry.addData("Angle Error (deg)", String.format("%.2f", angleError));
+        // telemetry.addData("Target Angle (deg)", String.format("%.2f", targetAngleDegrees));
+        // telemetry.addData("Angle Error (deg)", String.format("%.2f", angleError));
         telemetry.addData("Turret Target (deg)", String.format("%.2f", turret.getTargetAngle()));
         telemetry.addData("Turret Current (deg)", String.format("%.2f", turret.getCurrentAngle()));
 
@@ -78,8 +80,8 @@ public class LocalizationBlue extends OpMode {
         telemetryPacket.put("X (in)", currentX);
         telemetryPacket.put("Y (in)", currentY);
         telemetryPacket.put("Distance to Goal (in)", distanceToGoal);
-        telemetryPacket.put("Target Angle (deg)", targetAngleDegrees);
-        telemetryPacket.put("Angle Error (deg)", angleError);
+        // telemetryPacket.put("Target Angle (deg)", targetAngleDegrees);
+        // telemetryPacket.put("Angle Error (deg)", angleError);
         telemetryPacket.put("Turret Target (deg)", turret.getTargetAngle());
         telemetryPacket.put("Turret Current (deg)", turret.getCurrentAngle());
 
