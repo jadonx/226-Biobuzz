@@ -21,7 +21,7 @@ public class FlowerIntakeTest extends OpMode {
 
     @Override
     public void init() {
-        flowerIntake = new FlowerIntake(hardwareMap, () -> expansionHub.getCurrent(CurrentUnit.AMPS));
+        flowerIntake = new FlowerIntake(hardwareMap);
         expansionHub = hardwareMap.get(LynxModule.class, Constants.expansionHub);
         drivetrain = new Drivetrain(hardwareMap);
         dashboard = FtcDashboard.getInstance();
@@ -43,7 +43,6 @@ public class FlowerIntakeTest extends OpMode {
 
         packet = new TelemetryPacket();
         packet.put("Position", flowerIntake.getPosition());
-        packet.put("Current", flowerIntake.getAverageCurrentValue());
         dashboard.sendTelemetryPacket(packet);
     }
 }
