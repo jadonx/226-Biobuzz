@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.auto;
 
+import static com.pedropathing.api.Paths.*;
 import com.pedropathing.api.Paths;
 
 import com.pedropathing.api.PoseFactory;
@@ -15,21 +16,22 @@ public class PedroPaths {
     private final Pose point2Start = poseFactory.of(130, 135, 0);
     private final Pose point2 = poseFactory.of(108.5, 23, 270);
     private final Pose point3Start = poseFactory.of(108.5, 23, 270);
-    private final Pose point3 = poseFactory.of(94.5, 23, 270);
-    private final Pose point4Start = poseFactory.of(94.5, 23, 270);
-    private final Pose point4 = poseFactory.of(94.5, 16, 270);
-    private final Pose point5Start = poseFactory.of(94.5, 16, 270);
-    private final Pose point5 = poseFactory.of(118.5, 94.5, 0);
+    private final Pose point3 = poseFactory.of(94, 23, 270);
+    private final Pose point4Start = poseFactory.of(94, 23, 270);
+    private final Pose point4 = poseFactory.of(94, 15, 270);
+    private final Pose point5Start = poseFactory.of(94, 15, 270);
+    private final Pose point5 = poseFactory.of(118.5, 93, 0);
     private final Pose point5Control1 = poseFactory.of(118.5, 70.5, 0);
-    private final Pose point6Start = poseFactory.of(118.5, 94.5, 0);
-    private final Pose point6 = poseFactory.of(125.5, 94.5, 0);
-    private final Pose point7Start = poseFactory.of(125.5, 94.5, 0);
+    private final Pose point6Start = poseFactory.of(118.5, 93, 0);
+    private final Pose point6 = poseFactory.of(125.5, 93, 0);
+    private final Pose point7Start = poseFactory.of(125.5, 93, 0);
     private final Pose point7 = poseFactory.of(108.5, 121.5, 270);
     private final Pose point8Start = poseFactory.of(108.5, 121.5, 270);
-    private final Pose point8 = poseFactory.of(135.5, 77, 270);
-    private final Pose point9Start = poseFactory.of(135.5, 77, 270);
-    private final Pose point9 = poseFactory.of(135.5, 67, 270);
-    private final Pose point10Start = poseFactory.of(135.5, 67, 270);
+    private final Pose point8 = poseFactory.of(135, 77, 270);
+    private final Pose point8Control1 = poseFactory.of(108.5, 93, 0);
+    private final Pose point9Start = poseFactory.of(135, 77, 270);
+    private final Pose point9 = poseFactory.of(135, 67, 270);
+    private final Pose point10Start = poseFactory.of(135, 67, 270);
     private final Pose point10 = poseFactory.of(108.5, 121.5, 270);
     private final Pose point11Start = poseFactory.of(108.5, 121.5, 270);
     private final Pose point11 = poseFactory.of(131.5, 46, 270);
@@ -63,7 +65,7 @@ public class PedroPaths {
     }
 
     public Path path8() {
-        return Paths.line(point8Start, point8).linear(point8Start, point8);
+        return Paths.curve(point8Start, point8Control1, point8).linear(point8Start, point8);
     }
 
     public Path path9() {

@@ -192,10 +192,6 @@ public class Shooter implements Subsystem {
     }
 
     // AUTONOMOUS COMMANDS
-    public Command updateCommand() {
-        return infinite(this::update);
-    }
-
     public Command setTargetRPMCommand(double rpm) {
         return instant(() -> setTargetRPM(rpm));
     }

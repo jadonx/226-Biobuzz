@@ -43,6 +43,7 @@ public class FlowerIntakeTest extends OpMode {
 
         packet = new TelemetryPacket();
         packet.put("Position", flowerIntake.getPosition());
+        // packet.put("Current", flowerIntake.getAverageCurrentValue());
         dashboard.sendTelemetryPacket(packet);
     }
 }
