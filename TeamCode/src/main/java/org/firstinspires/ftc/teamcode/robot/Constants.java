@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.robot;
 
+import com.pedropathing.math.Pose;
+
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
@@ -33,10 +35,15 @@ public class Constants {
     public static Double pinpointXOffset = 54.5;
     public static Double pinpointYOffset = -130.0;
 
-    public static Pose2D redGoal1 = new Pose2D(DistanceUnit.INCH, 12.25, -10, AngleUnit.DEGREES, 0);
-    public static Pose2D redGoal2 = new Pose2D(DistanceUnit.INCH, 12.25, 10, AngleUnit.DEGREES, 0);
-    public static Pose2D blueGoal1 = new Pose2D(DistanceUnit.INCH, -12.25, -10, AngleUnit.DEGREES, 0);
-    public static Pose2D blueGoal2 = new Pose2D(DistanceUnit.INCH, -12.25, 10, AngleUnit.DEGREES, 0);
+    public static Pose redGoal1 = new Pose(57.5, 57.5);
+    public static Pose redGoal2 = new Pose(57.5,84.0);
+    public static Pose blueGoal1 = new Pose(84.0, 84.0);
+    public static Pose blueGoal2 = new Pose(84.0, 57.5);
+
+//    public static Pose2D redGoal1 = new Pose2D(DistanceUnit.INCH, 12.25, -10, AngleUnit.DEGREES, 0);
+//    public static Pose2D redGoal2 = new Pose2D(DistanceUnit.INCH, 12.25, 10, AngleUnit.DEGREES, 0);
+//    public static Pose2D blueGoal1 = new Pose2D(DistanceUnit.INCH, -12.25, -10, AngleUnit.DEGREES, 0);
+//    public static Pose2D blueGoal2 = new Pose2D(DistanceUnit.INCH, -12.25, 10, AngleUnit.DEGREES, 0);
 
     public static enum AllianceColor {
         RED, BLUE

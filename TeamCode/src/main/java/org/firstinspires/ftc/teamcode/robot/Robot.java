@@ -1,11 +1,16 @@
 package org.firstinspires.ftc.teamcode.robot;
 
+import com.pedropathing.drivetrain.DrivePowers;
+import com.pedropathing.follower.Follower;
+import com.pedropathing.follower.ManualDrive;
+import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+import org.firstinspires.ftc.teamcode.auto.pedro.PedroConstants;
 import org.firstinspires.ftc.teamcode.robot.subsystems.RGBIndicator.RGBIndicator;
 import org.firstinspires.ftc.teamcode.robot.subsystems.drivetrain.Drivetrain;
 import org.firstinspires.ftc.teamcode.robot.subsystems.flowerintake.FlowerIntake;
@@ -17,6 +22,8 @@ import org.firstinspires.ftc.teamcode.robot.subsystems.transfer.Transfer;
 import org.firstinspires.ftc.teamcode.robot.subsystems.turret.Turret;
 
 public class Robot {
+    public Follower follower;
+
     private Drivetrain drivetrain;
     private Intake intake;
     private Transfer transfer;
@@ -38,6 +45,7 @@ public class Robot {
     private Constants.AllianceColor allianceColor;
 
     public Robot(HardwareMap hardwareMap, Gamepad gamepad1, Constants.AllianceColor allianceColor) {
+        follower = PedroConstants.create(hardwareMap);
         drivetrain = new Drivetrain(hardwareMap);
         intake = new Intake(hardwareMap);
         transfer = new Transfer(hardwareMap);
@@ -46,7 +54,7 @@ public class Robot {
         shooter = new Shooter(hardwareMap);
         flowerIntake = new FlowerIntake(hardwareMap);
         indicator = new RGBIndicator(hardwareMap);
-        pinpoint = new Pinpoint(hardwareMap);
+        pinpoint = new Pinpoint(follower);
         // pinpoint.setPose(-64, 66, 0);
 
         expansionHub = hardwareMap.get(LynxModule.class, Constants.expansionHub);
@@ -56,7 +64,8 @@ public class Robot {
     }
 
     public void update() {
-        updatePinpoint();
+//        updatePinpoint();
+        follower.update();
 
         updateDrive();
         updateIntake();
@@ -233,7 +242,7 @@ public class Robot {
         return turret.getAngleError();
     }
 
-    public Pose2D getClosestBlueGoal() {
+    public Pose getClosestBlueGoal() {
         return pinpoint.getClosestBlueGoal();
     }
 
@@ -250,7 +259,7 @@ public class Robot {
     }
 
     public double getHeadingRadians() {
-        return pinpoint.getHeadingRadians();
+        return pinpoint.getHeading();
     }
 
     public double getDistance() {

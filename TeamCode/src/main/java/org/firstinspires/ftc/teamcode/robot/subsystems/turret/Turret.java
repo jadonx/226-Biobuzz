@@ -13,10 +13,14 @@ import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.InstantAction;
 import com.pedropathing.ivy.Command;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.robot.Constants;
 
 @Config
@@ -131,6 +135,30 @@ public class Turret {
     public Command setTargetAngleCommand(double angle) {
         return instant(() -> setTargetAngle(angle));
     }
+
+    public void setTargetAngleAuto(@NonNull Pose pose) {
+        Pose goalPose;
+
+        double distance1 = Math.hypot(84.0 - pose.x(), 84.0 - pose.y());
+
+        double distance2 = Math.hypot(84.0 - pose.x(), 57.5 - pose.y());
+
+        if (distance1 <= distance2) {
+            goalPose = new Pose(84.0, 84.0);
+        } else {
+            goalPose = new Pose(84.0, 57.5);
+        }
+
+        double dx = goalPose.x() - pose.x();
+        double dy = goalPose.y() - pose.y();
+
+        double goalAngle = Math.atan2(dy, dx);
+
+        double turretAngle = Math.toDegrees(goalAngle - pose.heading());
+
+        setTargetAngle(turretAngle);
+    }
+
     public Command waitUntilAtTargetCommand(double timeoutSeconds) {
         return waitMs((long) (timeoutSeconds * 1000))
                 .until(() -> Math.abs(getAngleError()) < 1.5);

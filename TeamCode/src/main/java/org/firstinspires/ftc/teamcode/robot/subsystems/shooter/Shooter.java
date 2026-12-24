@@ -11,6 +11,7 @@ import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.InstantAction;
 import com.pedropathing.ivy.Command;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -203,5 +204,16 @@ public class Shooter implements Subsystem {
     public Command waitUntilAtSpeedCommand(double timeoutSeconds) {
         return waitMs((long) (timeoutSeconds * 1000))
                 .until(() -> Math.abs(getTargetRPM() - getCurrentRPM()) < 150);
+    }
+
+    public void setTargetVelocityAuto(@NonNull Pose pose) {
+        double distance1 = Math.hypot(84.0 - pose.x(), 84.0 - pose.y());
+        double distance2 = Math.hypot(84.0 - pose.x(), 57.5 - pose.y());
+
+        double distance = Math.min(distance1, distance2);
+
+        double shooterRPM = Math.max(11.21947 * distance + 3721.01098, 4000);
+
+        setTargetRPM(shooterRPM);
     }
 }
