@@ -1,8 +1,5 @@
 package org.firstinspires.ftc.teamcode.auto;
 
-import static com.pedropathing.api.Paths.*;
-import com.pedropathing.api.Paths;
-
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
@@ -36,42 +33,42 @@ public class PedroPaths {
     private final Pose point10 = poseFactory.of(131.5, 46, 270);
 
     public Path path1() {
-        return Paths.line(start, point1).linear(start, point1);
+        return com.pedropathing.api.Paths.line(start, point1).linear(start, point1);
     }
 
     public Path path2() {
-        return Paths.curve(point2Start, point2Control1, point2).linear(point2Start, point2);
+        return com.pedropathing.api.Paths.curve(point2Start, point2Control1, point2).linear(point2Start, point2);
     }
 
     public Path path3() {
-        return Paths.curve(point3Start, point3Control1, point3).linear(point3Start, point3);
+        return com.pedropathing.api.Paths.curve(point3Start, point3Control1, point3).linear(point3Start, point3);
     }
 
     public Path path4() {
-        return Paths.curve(point4Start, point4Control1, point4).linear(point4Start, point4);
+        return com.pedropathing.api.Paths.curve(point4Start, point4Control1, point4).linear(point4Start, point4);
     }
 
     public Path path5() {
-        return Paths.line(point5Start, point5).linear(point5Start, point5);
+        return com.pedropathing.api.Paths.line(point5Start, point5).linear(point5Start, point5);
     }
 
     public Path path6() {
-        return Paths.curve(point6Start, point6Control1, point6).linear(point6Start, point6);
+        return com.pedropathing.api.Paths.curve(point6Start, point6Control1, point6).linear(point6Start, point6);
     }
 
     public Path path7() {
-        return Paths.line(point7Start, point7).linear(point7Start, point7);
+        return com.pedropathing.api.Paths.line(point7Start, point7).linear(point7Start, point7);
     }
 
     public Path path8() {
-        return Paths.line(point8Start, point8).linear(point8Start, point8);
+        return com.pedropathing.api.Paths.line(point8Start, point8).linear(point8Start, point8);
     }
 
     public Path path9() {
-        return Paths.line(point9Start, point9).linear(point9Start, point9);
+        return com.pedropathing.api.Paths.line(point9Start, point9).linear(point9Start, point9);
     }
 
     public Path path10() {
-        return Paths.line(point10Start, point10).linear(point10Start, point10);
+        return com.pedropathing.api.Paths.line(point10Start, point10).linear(point10Start, point10);
     }
 }
