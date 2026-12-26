@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.robot.subsystems.flowerintake;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.qualcomm.hardware.lynx.LynxModule;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -10,6 +11,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.robot.Constants;
 import org.firstinspires.ftc.teamcode.robot.subsystems.drivetrain.Drivetrain;
 
+@Disabled
 @TeleOp(name="FlowerIntakeTest", group="Test")
 public class FlowerIntakeTest extends OpMode {
     FlowerIntake flowerIntake;
@@ -29,7 +31,7 @@ public class FlowerIntakeTest extends OpMode {
 
     @Override
     public void loop() {
-        drivetrain.driveFieldCentric(gamepad1.left_stick_x, -gamepad1.left_stick_y, gamepad1.right_stick_x);
+        // drivetrain.driveFieldCentric(gamepad1.left_stick_x, -gamepad1.left_stick_y, gamepad1.right_stick_x);
 
         if (gamepad1.x) {
             drivetrain.resetHeading();

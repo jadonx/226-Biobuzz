@@ -26,21 +26,21 @@ public class Drivetrain implements Subsystem {
     }
 
     // Drive methods
-    public void driveFieldCentric(double x, double y, double rx) {
+    public void driveFieldCentric(double x, double y, double rx, double multiplier) {
 
         double botHeading = getHeadingRadians();
 
         double rotX = x * Math.cos(-botHeading) - y * Math.sin(-botHeading);
         double rotY = x * Math.sin(-botHeading) + y * Math.cos(-botHeading);
 
-        driveRobotCentric(rotX, rotY, rx);
+        driveRobotCentric(rotX, rotY, rx, multiplier);
     }
 
     public void driveFieldCentricWithAutoAim(double x, double y, double angle) {
         // TODO: Keep x and y field centric same, change rx for auto-rotate
     }
 
-    public void driveRobotCentric(double x, double y, double rx) {
+    public void driveRobotCentric(double x, double y, double rx, double multiplier) {
         double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1);
 
         double frontLeftPower = (y + x + rx) / denominator;
@@ -48,10 +48,10 @@ public class Drivetrain implements Subsystem {
         double frontRightPower = (y - x - rx) / denominator;
         double backRightPower = (y + x - rx) / denominator;
 
-        frontLeft.setPower(frontLeftPower);
-        backLeft.setPower(backLeftPower);
-        frontRight.setPower(frontRightPower);
-        backRight.setPower(backRightPower);
+        frontLeft.setPower(frontLeftPower * multiplier);
+        backLeft.setPower(backLeftPower * multiplier);
+        frontRight.setPower(frontRightPower * multiplier);
+        backRight.setPower(backRightPower * multiplier);
     }
 
     public void setPower(double power) {
