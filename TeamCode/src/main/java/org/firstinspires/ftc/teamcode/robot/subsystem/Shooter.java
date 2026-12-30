@@ -1,213 +1,121 @@
 package org.firstinspires.ftc.teamcode.robot.subsystem;
 
 import static com.pedropathing.ivy.commands.Commands.instant;
-import static com.pedropathing.ivy.commands.Commands.waitMs;
-
-import androidx.annotation.NonNull;
 
 import com.acmerobotics.dashboard.config.Config;
+import com.arcrobotics.ftclib.util.MathUtils;
 import com.pedropathing.ivy.Command;
-import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
-
-import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
-import org.firstinspires.ftc.teamcode.util.Constants;
-
-import java.util.List;
 
 @Config
 public class Shooter  {
+    private final DcMotorEx shooterMotor;
+//    private final Servo hoodServo;
 
-    private final DcMotorEx shooter;
-    private final List<VoltageSensor> voltageSensors;
+    private final VoltageSensor voltageSensor;
+    
+    public static double kV = 0.00022;
+    public static double kP_SPINUP = 0.002;
+    public static double kP_SHOOTING = 0.005;
 
-    // Feedforward + P
-    public static double kS = 0.14;
-    public static double kV = 0.000363;
-    public static double kP = 0.005;
+    private boolean shooterReady = false;
 
-    // Battery compensation
-    private double nominalVoltage = 12.0;
+    private ShooterState state = ShooterState.STOPPED;
 
-    private double targetVelocity;
+    private static final double RPM_TOLERANCE = 35;
 
-    public Shooter(HardwareMap hardwareMap) {
-        shooter = hardwareMap.get(DcMotorEx.class, Constants.shooterMotor);
+    private static final double SUCK_RPM = -3000;
 
-        voltageSensors = hardwareMap.getAll(VoltageSensor.class);
+    private static final double HOOD_MIN_POSITION = 0;
+    private static final double HOOD_MAX_POSITION = 0;
 
-        shooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        shooter.setDirection(DcMotorSimple.Direction.FORWARD);
-        shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+    private static final double HOOD_MIN_ANGLE = 0;
+    private static final double HOOD_MAX_ANGLE = 0;
+
+    private static final double TICKS_PER_REVOLUTION = 28;
+
+    private double currentRPM = 0, targetRPM = 0;
+
+    public enum ShooterState {
+        SHOOTING,
+        SPINUP,
+        SUCKING,
+        STOPPED
     }
 
-    // Read battery voltage
-    public double getBatteryVoltage() {
-        double voltage = Double.POSITIVE_INFINITY;
+    public Shooter(HardwareMap h) {
+        shooterMotor = h.get(DcMotorEx.class, "shooter");
+//        hoodServo = h.get(Servo.class, "hood");
 
-        for (VoltageSensor sensor : voltageSensors) {
-            double reading = sensor.getVoltage();
+        voltageSensor = h.voltageSensor.iterator().next();
 
-            if (reading > 0 && Double.isFinite(reading)) {
-                voltage = Math.min(voltage, reading);
-            }
-        }
+        shooterMotor.setDirection(DcMotorSimple.Direction.FORWARD);
+        shooterMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        shooterMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
-        return Double.isInfinite(voltage)
-                ? nominalVoltage
-                : voltage;
+//        hoodServo.setDirection(Servo.Direction.FORWARD);
     }
 
-    // Battery compensation multiplier
-    public double getVoltageCompensation() {
-        return nominalVoltage / getBatteryVoltage();
+    public Command runShooter() {
+        return instant(() -> state = ShooterState.SHOOTING);
     }
 
-    private double clamp(double power) {
-        return Math.max(0.0, Math.min(power, 1.0));
+    public Command spinupShooter() {
+        return instant(() -> state = ShooterState.SPINUP);
     }
 
-    private void ensurePowerMode() {
-        if (shooter.getMode() !=
-                DcMotor.RunMode.RUN_WITHOUT_ENCODER) {
-            shooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        }
+    public Command suck() {
+        return instant(() -> state = ShooterState.SUCKING);
     }
 
-    // Feedforward + P + Voltage Compensation
-    // Optional fast spin-up
-    public void update() {
-        ensurePowerMode();
-
-        if (targetVelocity <= 0) {
-            shooter.setPower(0);
-            return;
-        }
-
-        double currentVelocity = shooter.getVelocity();
-        double error = targetVelocity - currentVelocity;
-
-        double ff = kS + kV * targetVelocity;
-
-        double power = ff + kP * error;
-
-        // Compensate for battery voltage
-        power *= getVoltageCompensation();
-
-        // Accelerate quickly when far below target
-        if (error > toTicksPerSecond(150)) {
-            power = 1.0;
-        }
-
-        shooter.setPower(clamp(power));
+    public Command stopShooter() {
+        return instant(() -> state = ShooterState.STOPPED);
     }
 
-    // FTC built-in velocity controller
-    public void update2() {
-        if (shooter.getMode() !=
-                DcMotor.RunMode.RUN_USING_ENCODER) {
-            shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        }
-
-        if (targetVelocity <= 0) {
-            shooter.setPower(0);
-            return;
-        }
-
-        shooter.setVelocity(targetVelocity);
+    public ShooterState getState() {
+        return state;
     }
 
-    // Bang-Bang + Voltage Compensation
-    public void updateBB() {
-        ensurePowerMode();
+    public void update(double rpm, double hoodAngle) {
+        targetRPM = state.equals(ShooterState.SUCKING) ? SUCK_RPM : rpm;
 
-        if (targetVelocity <= 0) {
-            shooter.setPower(0);
-            return;
-        }
-
-        double currentVelocity = shooter.getVelocity();
-
-        double ff = kS + kV * targetVelocity;
-
-        // Compensate feedforward for battery voltage
-        ff *= getVoltageCompensation();
-
-        if (currentVelocity < targetVelocity) {
-            shooter.setPower(1.0);
-        } else {
-            shooter.setPower(clamp(ff));
-        }
+        double angle = MathUtils.clamp(hoodAngle, HOOD_MIN_ANGLE, HOOD_MAX_ANGLE);
+        
+        double servoPosition = HOOD_MAX_POSITION - // HOOD_MIN_POSITION + if angle increases as position increases
+            (angle - HOOD_MIN_ANGLE) /
+            (HOOD_MAX_ANGLE - HOOD_MIN_ANGLE) *
+            (HOOD_MAX_POSITION - HOOD_MIN_POSITION);
+        
+//        hoodServo.setPosition(MathUtils.clamp(servoPosition, HOOD_MIN_POSITION, HOOD_MAX_POSITION));
     }
-
-    public double getCurrentTPS() {
-        return Math.abs(shooter.getVelocity());
+    
+    public boolean atTargetRPM() {
+        return Math.abs(currentRPM - targetRPM) < RPM_TOLERANCE;
     }
-
-    public void setTargetTPS(double targetVelocity) {
-        this.targetVelocity = targetVelocity;
-    }
-
-    public double getTargetTPS() {
-        return targetVelocity;
-    }
-
+    
     public double getCurrentRPM() {
-        return Math.abs(shooter.getVelocity() / Constants.ticksPerRev * 60);
+        return shooterMotor.getVelocity() * 60 / TICKS_PER_REVOLUTION;
     }
-
-    public void setTargetRPM(double targetRPM) {
-        targetVelocity =
-                targetRPM * Constants.ticksPerRev / 60;
-    }
-
-    public double getTargetRPM() {
-        return targetVelocity
-                / Constants.ticksPerRev * 60;
-    }
-
-    public double getCurrent() {
-        return shooter.getCurrent(CurrentUnit.AMPS);
-    }
-
-    public boolean atTargetRPM(double thresholdRPM) {
-        return Math.abs(getCurrentRPM() - getTargetRPM()) < thresholdRPM;
-    }
-
-    public double  getPower() {
-        return shooter.getPower();
-    }
-
-    public double toTicksPerSecond(double rpm) {
-        return rpm * Constants.ticksPerRev / 60;
-    }
-
-    // AUTONOMOUS COMMANDS
-    public Command setTargetRPMCommand(double rpm) {
-        return instant(() -> setTargetRPM(rpm));
-    }
-
-    public Command stopCommand() {
-        return instant(() -> setTargetRPM(0));
-    }
-
-    public Command waitUntilAtSpeedCommand(double timeoutSeconds) {
-        return waitMs((long) (timeoutSeconds * 1000))
-                .until(() -> Math.abs(getTargetRPM() - getCurrentRPM()) < 150);
-    }
-
-    public void setTargetVelocityAuto(@NonNull Pose pose) {
-        double distance1 = Math.hypot(84.0 - pose.x(), 84.0 - pose.y());
-        double distance2 = Math.hypot(84.0 - pose.x(), 57.5 - pose.y());
-
-        double distance = Math.min(distance1, distance2);
-
-        double shooterRPM = Math.max(11.21947 * distance + 3721.01098, 4000);
-
-        setTargetRPM(shooterRPM);
+    
+    public void periodic() {
+        currentRPM = getCurrentRPM();
+        
+        if (!state.equals(ShooterState.STOPPED)) {
+            double batteryVoltage = voltageSensor.getVoltage();
+            double error = targetRPM - currentRPM;
+            
+            if (atTargetRPM() && state.equals(ShooterState.SHOOTING))
+                shooterReady = true;
+            
+            double kP = shooterReady ? kP_SHOOTING : kP_SPINUP;
+            double output = (kV * targetRPM + kP * error) * (12 / batteryVoltage);
+            
+            shooterMotor.setPower(output);
+        }
     }
 }
