@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.robot.subsystem;
 
 import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.arcrobotics.ftclib.util.MathUtils;
@@ -117,5 +118,19 @@ public class Shooter  {
             
             shooterMotor.setPower(output);
         }
+    }
+    
+    // Legacy
+    public Command setTargetRPMCommand(double rpm) {
+        return instant(() -> update(rpm,0));
+    }
+    
+    public Command stopCommand() {
+        return instant(() -> update(0, 0));
+    }
+    
+    public Command waitUntilAtSpeedCommand(double timeoutSeconds) {
+        return waitMs((long) (timeoutSeconds * 1000))
+            .until(() -> Math.abs(targetRPM - getCurrentRPM()) < 150);
     }
 }

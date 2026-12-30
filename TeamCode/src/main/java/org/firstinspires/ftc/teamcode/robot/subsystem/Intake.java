@@ -3,6 +3,8 @@ package org.firstinspires.ftc.teamcode.robot.subsystem;
 import static com.pedropathing.ivy.commands.Commands.conditional;
 import static com.pedropathing.ivy.commands.Commands.infinite;
 import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.groups.Groups.sequential;
 
 import com.arcrobotics.ftclib.gamepad.GamepadEx;
 import com.arcrobotics.ftclib.gamepad.GamepadKeys;
@@ -96,6 +98,39 @@ public class Intake {
                 () -> flowerState.equals(flowerState.DOWN),
                 raiseFlower(),
                 lowerFlower()
+        );
+    }
+    
+    // Legacy
+    public Command startIntake(double power) {
+        return instant(() -> intakeMotor.setPower(power));
+    }
+    
+    public Command stopIntake() {
+        return instant(() -> intakeMotor.setPower(0));
+    }
+    
+    public Command runIntakeForSeconds(double seconds, double power) {
+        return sequential(
+            startIntake(power),
+            waitMs((long) (seconds * 1000)),
+            stopIntake()
+        );
+    }
+    
+    public Command startTransfer(double power) {
+        return instant(() -> transferMotor.setPower(power));
+    }
+    
+    public Command stopTransfer() {
+        return instant(() -> transferMotor.setPower(0));
+    }
+    
+    public Command runTransferForSeconds(double seconds, double power) {
+        return sequential(
+            startTransfer(power),
+            waitMs((long) (seconds * 1000)),
+            stopTransfer()
         );
     }
 }
