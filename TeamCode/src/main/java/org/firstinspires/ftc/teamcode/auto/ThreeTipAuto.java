@@ -12,13 +12,13 @@ import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
-import org.firstinspires.ftc.teamcode.auto.pedro.PedroConstants;
-import org.firstinspires.ftc.teamcode.robot.subsystems.flowerintake.FlowerIntake;
-import org.firstinspires.ftc.teamcode.robot.subsystems.intake.Intake;
-import org.firstinspires.ftc.teamcode.robot.subsystems.pinpoint.OpModeStorage;
-import org.firstinspires.ftc.teamcode.robot.subsystems.shooter.Shooter;
-import org.firstinspires.ftc.teamcode.robot.subsystems.transfer.Transfer;
-import org.firstinspires.ftc.teamcode.robot.subsystems.turret.Turret;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.robot.subsystem.FlowerIntake;
+import org.firstinspires.ftc.teamcode.robot.subsystem.Intake;
+import org.firstinspires.ftc.teamcode.robot.subsystem.pinpoint.OpModeStorage;
+import org.firstinspires.ftc.teamcode.robot.subsystem.Shooter;
+import org.firstinspires.ftc.teamcode.robot.subsystem.Transfer;
+import org.firstinspires.ftc.teamcode.robot.subsystem.Turret;
 
 @Autonomous(name="ThreeTipAuto", group="!Auto", preselectTeleOp = "BlueTeleOp")
 public class ThreeTipAuto extends OpMode {
@@ -29,7 +29,7 @@ public class ThreeTipAuto extends OpMode {
     Turret turret;
     FlowerIntake flowerIntake;
     Follower follower;
-    PedroPaths paths;
+    Paths paths;
 
     private Command firstShot() {
         int FIRST_SHOT_RPM = 4300;
@@ -121,9 +121,9 @@ public class ThreeTipAuto extends OpMode {
         flowerIntake.retractUp();
 
         Scheduler.reset();
-        paths = new PedroPaths();
+        paths = new Paths();
 
-        follower = PedroConstants.create(hardwareMap);
+        follower = Constants.create(hardwareMap);
         follower.setPose(paths.start);
         follower.update();
 

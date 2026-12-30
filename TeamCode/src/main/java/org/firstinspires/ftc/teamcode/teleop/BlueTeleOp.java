@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.robot.Constants;
 import org.firstinspires.ftc.teamcode.robot.Robot;
-import org.firstinspires.ftc.teamcode.robot.subsystems.pinpoint.OpModeStorage;
+import org.firstinspires.ftc.teamcode.robot.subsystem.pinpoint.OpModeStorage;
 
 @TeleOp(name = "BlueTeleOp", group = "!TeleOp")
 public class BlueTeleOp extends OpMode {

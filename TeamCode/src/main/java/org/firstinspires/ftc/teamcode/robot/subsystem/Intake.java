@@ -1,0 +1,50 @@
+package org.firstinspires.ftc.teamcode.robot.subsystem;
+
+import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.groups.Groups.sequential;
+
+import com.pedropathing.ivy.Command;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.HardwareMap;
+
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
+import org.firstinspires.ftc.teamcode.robot.Constants;
+
+public class Intake {
+    DcMotorEx intake;
+
+    public Intake(HardwareMap hardwareMap) {
+        intake = hardwareMap.get(DcMotorEx.class, Constants.intakeMotor);
+
+        intake.setDirection(DcMotorSimple.Direction.REVERSE);
+        intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+    }
+
+    public void update(double power) {
+        intake.setPower(power);
+    }
+
+    public double getCurrent() {
+        return intake.getCurrent(CurrentUnit.AMPS);
+    }
+
+    // AUTONOMOUS ACTIONS
+    public Command startIntake(double power) {
+        return instant(() -> update(power));
+    }
+
+    public Command stopIntake() {
+        return instant(() -> update(0));
+    }
+
+    public Command runForSeconds(double seconds, double power) {
+        return sequential(
+                startIntake(power),
+                waitMs((long) (seconds * 1000)),
+                stopIntake()
+        );
+    }
+}
