@@ -20,7 +20,7 @@ import org.firstinspires.ftc.teamcode.robot.subsystems.shooter.Shooter;
 import org.firstinspires.ftc.teamcode.robot.subsystems.transfer.Transfer;
 import org.firstinspires.ftc.teamcode.robot.subsystems.turret.Turret;
 
-@Autonomous(name="ThreeTipAuto", group="!Auto")
+@Autonomous(name="ThreeTipAuto", group="!Auto", preselectTeleOp = "BlueTeleOp")
 public class ThreeTipAuto extends OpMode {
     private final double TRANSFER_SPEED = 0.9;
     Shooter shooter;
@@ -136,6 +136,14 @@ public class ThreeTipAuto extends OpMode {
     public void init_loop() {
         flowerIntake.update();
         turret.update();
+        telemetry.addData("X", follower.pose().x());
+        telemetry.addData("Y", follower.pose().y());
+        telemetry.addData("Heading", Math.toDegrees(follower.pose().heading()));
+        telemetry.addData("Follower Mode", follower.mode());
+
+        telemetry.addData("Current RPM", shooter.getCurrentRPM());
+
+        telemetry.update();
     }
 
     @Override

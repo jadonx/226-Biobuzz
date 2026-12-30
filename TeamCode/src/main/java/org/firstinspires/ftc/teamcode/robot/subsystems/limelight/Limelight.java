@@ -1,94 +1,120 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems.limelight;
 
-import com.qualcomm.hardware.limelightvision.LLResult;
-import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.robot.Constants;
+import org.firstinspires.ftc.teamcode.robot.utils.Command;
+import org.firstinspires.ftc.teamcode.robot.utils.Subsystem;
 
-import java.util.ArrayList;
-import java.util.Formatter;
-import java.util.List;
-import java.util.Set;
+public class Limelight implements Subsystem {
+    Limelight3A limelight;
 
-public class Limelight {
-    public Limelight3A limelight;
-    private double tx = 0.0;
-    private Constants.AllianceColor allianceColor;
-
-    private static final Set<Integer> BLUE_HIVE_IDS = Set.of(38, 39, 40, 41, 42, 43, 44, 45);
-    private static final Set<Integer> RED_HIVE_IDS  = Set.of(30, 31, 32, 33, 34, 35, 36, 37);
-
-    public Limelight(HardwareMap hardwareMap, Constants.AllianceColor allianceColor) {
+    public Limelight(HardwareMap hardwareMap) {
         limelight = hardwareMap.get(Limelight3A.class, Constants.limelight);
         limelight.pipelineSwitch(0);
-        limelight.setPollRateHz(100);
+        limelight.setPollRateHz(20);
         limelight.start();
-
-        this.allianceColor = allianceColor;
     }
 
-    public void getClosest(){
-        LLResult result = limelight.getLatestResult();
-        if (result != null && result.isValid()) {
-            tx = result.getTx();
-        }
-    }
-
-    public boolean hiveTagVisible() {
-        LLResult result = limelight.getLatestResult();
-        if (result == null || !result.isValid()) {
-            return false;
-        }
-
-        List<LLResultTypes.FiducialResult> fiducials = result.getFiducialResults();
-        if (fiducials == null || fiducials.isEmpty()) {
-            return false;
-        }
-
-        Set<Integer> allowedIds = (allianceColor == Constants.AllianceColor.BLUE)
-                ? BLUE_HIVE_IDS
-                : RED_HIVE_IDS;
-
-        for (LLResultTypes.FiducialResult fiducial : fiducials) {
-            if (allowedIds.contains(fiducial.getFiducialId())) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public String getVisibleHiveTagsSummary() {
-        LLResult result = limelight.getLatestResult();
-        if (result == null || !result.isValid()) {
-            return "none";
-        }
-
-        List<LLResultTypes.FiducialResult> fiducials = result.getFiducialResults();
-        if (fiducials == null || fiducials.isEmpty()) {
-            return "none";
-        }
-
-        List<String> tags = new ArrayList<>();
-        for (LLResultTypes.FiducialResult fiducial : fiducials) {
-            int id = fiducial.getFiducialId();
-            if (BLUE_HIVE_IDS.contains(id)) {
-                tags.add("B" + id);
-            } else if (RED_HIVE_IDS.contains(id)) {
-                tags.add("R" + id);
-            } else {
-                tags.add(String.valueOf(id));
-            }
-        }
-
-        return tags.isEmpty() ? "none" : String.join(", ", tags);
-    }
-    public double getTx() {
-        return tx;
-    }
-
-    public void switchPipeline(int pipeline) {
-        limelight.pipelineSwitch(pipeline);
+    public boolean isHiveUp() {
+        return limelight.getLatestResult().isValid();
     }
 }
+
+//package org.firstinspires.ftc.teamcode.robot.subsystems.limelight;
+//
+//import static com.pedropathing.ivy.commands.Commands.instant;
+//
+//import com.pedropathing.ivy.Command;
+//import com.qualcomm.hardware.limelightvision.LLResult;
+//import com.qualcomm.hardware.limelightvision.Limelight3A;
+//import com.qualcomm.robotcore.hardware.HardwareMap;
+//
+//import org.firstinspires.ftc.robotcore.external.navigation.Position;
+//import org.firstinspires.ftc.teamcode.robot.Constants;
+//import org.firstinspires.ftc.teamcode.robot.utils.Subsystem;
+//
+//public class Limelight implements Subsystem {
+//    public enum Pipeline {
+//        LEFT_UP_PIPELINE(0),
+//        RIGHT_UP_PIPELINE(1);
+//
+//        public final int pipelineSlot;
+//
+//        Pipeline(int slot) {
+//            this.pipelineSlot = slot;
+//        }
+//
+//        // Returns the opposite pipeline of the same alliance
+//        public Pipeline opposite() {
+//            if (pipelineSlot == 0) {
+//                return RIGHT_UP_PIPELINE;
+//            }
+//            return LEFT_UP_PIPELINE;
+//        }
+//    }
+//
+//    private final Limelight3A limelight;
+//    private Pipeline currentPipeline;
+//    private double pitchMagnitude = 0;
+//
+//    public Limelight(HardwareMap hardwareMap) {
+//        limelight = hardwareMap.get(Limelight3A.class, Constants.limelight);
+//        limelight.setPollRateHz(20);
+//
+//        setPipeline(Pipeline.RIGHT_UP_PIPELINE);
+//        limelight.start();
+//    }
+//
+//    public Command track() {
+//        return instant(limelight::start);
+//    }
+//
+//    public Command stop() {
+//        return instant(limelight::pause);
+//    }
+//
+//    public void setPipeline(Pipeline pipeline) {
+//        limelight.pipelineSwitch(pipeline.pipelineSlot);
+//        currentPipeline = pipeline;
+//    }
+//
+//    // Right side is up if the right side pipeline is being used
+//    public boolean isRightUp() {
+//        return currentPipeline == Pipeline.RIGHT_UP_PIPELINE;
+//    }
+//
+//    public void update() {
+//        LLResult snapshot = limelight.getLatestResult();
+//
+//        if (snapshot != null && snapshot.isValid()) {
+//            // Used to determine hive state
+//            Position botPose = snapshot.getBotpose().getPosition();
+//            pitchMagnitude = Math.toDegrees(Math.atan2(botPose.z, botPose.y));
+//
+//            if (pitchMagnitude > 45) {
+//                // Bot thinks it is facing significantly upwards or downwards - signifying incorrect pipeline
+//                setPipeline(currentPipeline.opposite());
+//            }
+//        }
+//    }
+//
+//    public double getPitchMagnitude() {
+//        return pitchMagnitude;
+//    }
+//
+//    public double getZ() {
+//        LLResult snapshot = limelight.getLatestResult();
+//        return snapshot.getBotpose().getPosition().z;
+//    }
+//
+//    public double getY() {
+//        LLResult snapshot = limelight.getLatestResult();
+//        return snapshot.getBotpose().getPosition().y;
+//    }
+//
+//    public LLResult getResult() {
+//        return limelight.getLatestResult();
+//    }
+//}

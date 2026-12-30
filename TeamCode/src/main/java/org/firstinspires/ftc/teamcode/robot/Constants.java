@@ -22,7 +22,7 @@ public class Constants {
     public static String transferMotor = "transfer"; // 2 expansion
     public static String turretMotor = "turret"; // 1 expansion
 
-    public static String flowerIntakeServo = "flowerIntake";
+    public static String flowerIntakeServo = "flower";
 
     public static String RGBIndicator = " RGBIndicator";
 
