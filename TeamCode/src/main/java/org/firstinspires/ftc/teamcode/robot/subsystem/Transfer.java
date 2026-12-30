@@ -11,10 +11,9 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
-import org.firstinspires.ftc.teamcode.robot.Constants;
-import org.firstinspires.ftc.teamcode.robot.utils.Subsystem;
+import org.firstinspires.ftc.teamcode.util.Constants;
 
-public class Transfer implements Subsystem {
+public class Transfer  {
     DcMotorEx transfer;
 
     public Transfer(HardwareMap hardwareMap) {

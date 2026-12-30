@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.robot.subsystem;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
-import org.firstinspires.ftc.teamcode.robot.Constants;
+import org.firstinspires.ftc.teamcode.util.Constants;
 
 public class RGBIndicator {
     Servo indicator;

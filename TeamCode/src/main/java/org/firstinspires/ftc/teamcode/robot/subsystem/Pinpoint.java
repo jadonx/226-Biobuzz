@@ -2,7 +2,7 @@ package org.firstinspires.ftc.teamcode.robot.subsystem;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
-import org.firstinspires.ftc.teamcode.robot.Constants;
+import org.firstinspires.ftc.teamcode.util.Constants;
 
 public class Pinpoint  {
     private Follower follower;

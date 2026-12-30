@@ -39,9 +39,9 @@ public class Robot {
     private boolean fixedTurret = false;
     private double targetRPM = 0;
 
-    private org.firstinspires.ftc.teamcode.robot.Constants.AllianceColor allianceColor;
+    private org.firstinspires.ftc.teamcode.util.Constants.AllianceColor allianceColor;
 
-    public Robot(HardwareMap hardwareMap, Gamepad gamepad1, org.firstinspires.ftc.teamcode.robot.Constants.AllianceColor allianceColor) {
+    public Robot(HardwareMap hardwareMap, Gamepad gamepad1, org.firstinspires.ftc.teamcode.util.Constants.AllianceColor allianceColor) {
         follower = Constants.create(hardwareMap);
         drivetrain = new Drivetrain(hardwareMap);
         intake = new Intake(hardwareMap);
@@ -54,7 +54,7 @@ public class Robot {
         pinpoint = new Pinpoint(follower);
         // pinpoint.setPose(-64, 66, 0);
 
-        expansionHub = hardwareMap.get(LynxModule.class, org.firstinspires.ftc.teamcode.robot.Constants.expansionHub);
+        expansionHub = hardwareMap.get(LynxModule.class, org.firstinspires.ftc.teamcode.util.Constants.expansionHub);
 
         this.gamepad1 = gamepad1;
         this.allianceColor = allianceColor;
@@ -138,9 +138,9 @@ public class Robot {
             runShooter = !runShooter;
         }
 
-        if (allianceColor == org.firstinspires.ftc.teamcode.robot.Constants.AllianceColor.BLUE) {
+        if (allianceColor == org.firstinspires.ftc.teamcode.util.Constants.AllianceColor.BLUE) {
             targetRPM = shooterRegression(pinpoint.getDistanceTo(pinpoint.getClosestBlueGoal()));
-        } else if (allianceColor == org.firstinspires.ftc.teamcode.robot.Constants.AllianceColor.RED) {
+        } else if (allianceColor == org.firstinspires.ftc.teamcode.util.Constants.AllianceColor.RED) {
             targetRPM = shooterRegression(pinpoint.getDistanceTo(pinpoint.getClosestRedGoal()));
         } else {
             targetRPM = 0;
@@ -168,10 +168,10 @@ public class Robot {
     public double[] getBallVelocity() {
         double dx = 0, dy = 0;
 
-        if (allianceColor == org.firstinspires.ftc.teamcode.robot.Constants.AllianceColor.BLUE) {
+        if (allianceColor == org.firstinspires.ftc.teamcode.util.Constants.AllianceColor.BLUE) {
             dx = pinpoint.getdx(pinpoint.getClosestBlueGoal());
             dy = pinpoint.getdy(pinpoint.getClosestBlueGoal());
-        } else if (allianceColor == org.firstinspires.ftc.teamcode.robot.Constants.AllianceColor.RED) {
+        } else if (allianceColor == org.firstinspires.ftc.teamcode.util.Constants.AllianceColor.RED) {
             dx = pinpoint.getdx(pinpoint.getClosestRedGoal());
             dy = pinpoint.getdy(pinpoint.getClosestRedGoal());
         }
@@ -231,9 +231,9 @@ public class Robot {
 
     private void updatePinpoint() {
         if (gamepad1.dpadUpWasPressed()) {
-            if (allianceColor == org.firstinspires.ftc.teamcode.robot.Constants.AllianceColor.RED) {
+            if (allianceColor == org.firstinspires.ftc.teamcode.util.Constants.AllianceColor.RED) {
                 pinpoint.setPose(65, -65, -180);
-            } else if (allianceColor == org.firstinspires.ftc.teamcode.robot.Constants.AllianceColor.BLUE) {
+            } else if (allianceColor == org.firstinspires.ftc.teamcode.util.Constants.AllianceColor.BLUE) {
                 pinpoint.setPose(-65, 65, 0);
             }
         }

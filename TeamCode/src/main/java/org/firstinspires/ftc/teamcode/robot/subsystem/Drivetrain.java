@@ -9,10 +9,9 @@ import com.qualcomm.robotcore.hardware.IMU;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
-import org.firstinspires.ftc.teamcode.robot.Constants;
-import org.firstinspires.ftc.teamcode.robot.utils.Subsystem;
+import org.firstinspires.ftc.teamcode.util.Constants;
 
-public class Drivetrain implements Subsystem {
+public class Drivetrain {
     // Motor and IMU variables (frontLeft, frontRight, etc.)
     private DcMotorEx frontLeft, frontRight, backLeft, backRight;
     private IMU imu;

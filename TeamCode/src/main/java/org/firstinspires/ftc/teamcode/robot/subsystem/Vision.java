@@ -3,13 +3,12 @@ package org.firstinspires.ftc.teamcode.robot.subsystem;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import org.firstinspires.ftc.teamcode.robot.Constants;
-import org.firstinspires.ftc.teamcode.robot.utils.Subsystem;
+import org.firstinspires.ftc.teamcode.util.Constants;
 
-public class Limelight implements Subsystem {
+public class Vision {
     Limelight3A limelight;
 
-    public Limelight(HardwareMap hardwareMap) {
+    public Vision(HardwareMap hardwareMap) {
         limelight = hardwareMap.get(Limelight3A.class, Constants.limelight);
         limelight.pipelineSwitch(0);
         limelight.setPollRateHz(20);
@@ -31,7 +30,7 @@ public class Limelight implements Subsystem {
 //import com.qualcomm.robotcore.hardware.HardwareMap;
 //
 //import org.firstinspires.ftc.robotcore.external.navigation.Position;
-//import org.firstinspires.ftc.teamcode.robot.Constants;
+//import org.firstinspires.ftc.teamcode.util.Constants;
 //import org.firstinspires.ftc.teamcode.robot.utils.Subsystem;
 //
 //public class Limelight implements Subsystem {

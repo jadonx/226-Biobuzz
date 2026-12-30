@@ -15,13 +15,12 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
-import org.firstinspires.ftc.teamcode.robot.Constants;
-import org.firstinspires.ftc.teamcode.robot.utils.Subsystem;
+import org.firstinspires.ftc.teamcode.util.Constants;
 
 import java.util.List;
 
 @Config
-public class Shooter implements Subsystem {
+public class Shooter  {
 
     private final DcMotorEx shooter;
     private final List<VoltageSensor> voltageSensors;
