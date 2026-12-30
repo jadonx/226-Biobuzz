@@ -9,7 +9,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.subsystem.RGBIndicator;
-import org.firstinspires.ftc.teamcode.robot.subsystem.Drivetrain;
+import org.firstinspires.ftc.teamcode.robot.subsystem.Drive;
 import org.firstinspires.ftc.teamcode.robot.subsystem.FlowerIntake;
 import org.firstinspires.ftc.teamcode.robot.subsystem.Intake;
 import org.firstinspires.ftc.teamcode.robot.subsystem.Pinpoint;
@@ -20,7 +20,7 @@ import org.firstinspires.ftc.teamcode.robot.subsystem.Turret;
 public class Robot {
     public Follower follower;
 
-    private Drivetrain drivetrain;
+    private Drive drive;
     private Intake intake;
     private Transfer transfer;
     private Turret turret;
@@ -43,7 +43,7 @@ public class Robot {
 
     public Robot(HardwareMap hardwareMap, Gamepad gamepad1, org.firstinspires.ftc.teamcode.util.Constants.AllianceColor allianceColor) {
         follower = Constants.create(hardwareMap);
-        drivetrain = new Drivetrain(hardwareMap);
+        drive = new Drive(hardwareMap);
         intake = new Intake(hardwareMap);
         transfer = new Transfer(hardwareMap);
         turret = new Turret(hardwareMap);
@@ -82,10 +82,10 @@ public class Robot {
             multiplier = 1;
         }
 
-        drivetrain.driveFieldCentric(gamepad1.left_stick_x, -gamepad1.left_stick_y, gamepad1.right_stick_x, multiplier);
+        drive.driveFieldCentric(gamepad1.left_stick_x, -gamepad1.left_stick_y, gamepad1.right_stick_x, multiplier);
 
         if (gamepad1.x) {
-            drivetrain.resetHeading();
+            drive.resetHeading();
         }
     }
 
@@ -215,7 +215,7 @@ public class Robot {
 
     private double getIsolatedFlowerCurrent() {
         return expansionHub.getCurrent(CurrentUnit.AMPS)
-                - drivetrain.getCurrent()
+                - drive.getCurrent()
                 - intake.getCurrent()
                 - transfer.getCurrent()
                 - shooter.getCurrent();
@@ -242,19 +242,19 @@ public class Robot {
     }
 
     public double getFrontLeft() {
-        return drivetrain.getFrontLeftPower();
+        return drive.getFrontLeftPower();
     }
 
     public double getFrontRight() {
-        return drivetrain.getFrontRight();
+        return drive.getFrontRight();
     }
 
     public double getBackLeft() {
-        return drivetrain.getBackLeft();
+        return drive.getBackLeft();
     }
 
     public double getBackRight() {
-        return drivetrain.getBackRight();
+        return drive.getBackRight();
     }
 
 //    public double getHeadingDegrees() {
